@@ -20,6 +20,7 @@ let reviewIds = [];
 let reviewIndex = 0;
 const choiceHistory = [];
 let draftPlan = null;
+let draftInputsVersion = 0;
 const settings = () => {
   const read = (id, min, max) => Math.min(max, Math.max(min, Math.floor(Number($(id).value) || 0)));
   const size = $('frame-size').value.split(',').map(Number);
@@ -416,8 +417,24 @@ function originalDownload(photo, label) {
   link.setAttribute('aria-label', `${label}: ${photo.name}`);
   return link;
 }
+function planFromAlbums(albums, config) {
+  const plan = { name: $('name').value.trim() || 'My memory pile', settings: config, sections: [] };
+  const add = (type, title, ids) => plan.sections.push({ type, title, ids });
+  for (let i = 0; i < config.posts; i++) {
+    add('Post', `Post ${i + 1}`, albums.Post.slice(i * config.perPost, (i + 1) * config.perPost));
+  }
+  add('Story', 'Story sequence', albums.Story.slice(0, config.stories));
+  for (let i = 0; i < config.pages; i++) {
+    add('Photo Book', `Page ${i + 1}`, albums['Photo Book'].slice(i * config.perPage, (i + 1) * config.perPage));
+  }
+  albums.Frame.slice(0, config.frames).forEach((id, i) => {
+    add('Frame', `Frame ${i + 1} · ${config.frameWidth} × ${config.frameHeight} in`, [id]);
+  });
+  return plan;
+}
 function buildPlan() {
   if (importing || examplesBusy) { $('draft-status').textContent = 'Wait for the import to finish before creating drafts.'; return; }
+  draftInputsVersion++;
   const config = settings();
   let omitted = 0;
   const album = purpose => {
@@ -427,13 +444,7 @@ function buildPlan() {
     return distinct.map(p => p.id);
   };
   const albums = Object.fromEntries(purposes.map(p => [p, album(p)]));
-  const post = albums.Post, book = albums['Photo Book'];
-  draftPlan = { name: $('name').value.trim() || 'My memory pile', settings: config, sections: [] };
-  const add = (type, title, ids) => draftPlan.sections.push({ type, title, ids });
-  for (let i = 0; i < config.posts; i++) add('Post', `Post ${i + 1}`, post.slice(i * config.perPost, (i + 1) * config.perPost));
-  add('Story', 'Story sequence', albums.Story.slice(0, config.stories));
-  for (let i = 0; i < config.pages; i++) add('Photo Book', `Page ${i + 1}`, book.slice(i * config.perPage, (i + 1) * config.perPage));
-  albums.Frame.slice(0, config.frames).forEach((id, i) => add('Frame', `Frame ${i + 1} · ${config.frameWidth} × ${config.frameHeight} in`, [id]));
+  draftPlan = planFromAlbums(albums, config);
   const slots = { Post: config.posts * config.perPost, Story: config.stories, 'Photo Book': config.pages * config.perPage, Frame: config.frames };
   const extras = purposes.map(purpose => `${purpose}: ${Math.max(0, albums[purpose].length - slots[purpose])}`).join(' · ');
   $('draft-status').textContent = `Drafts created. ${omitted} similar photos left out across the drafts, including the whole book. Empty slots need more distinct picks. Labels outside requested quantities are kept but not placed: ${extras}. Rebuild after changing labels or settings.`;
@@ -441,12 +452,24 @@ function buildPlan() {
 }
 function renderDrafts() {
   $('drafts').replaceChildren();
+  $('export-booklet').disabled = !draftPlan?.sections.some(section => section.ids.length);
+  $('shutterfly-book').hidden = !draftPlan?.sections.some(section => section.type === 'Photo Book' && section.ids.length);
+  const groups = draftPlan?.aiGroups || [];
+  $('ai-similar-groups').hidden = groups.length === 0;
+  const names = new Map(photos.map(photo => [photo.id, photo.name]));
+  $('ai-similar-list').replaceChildren(...groups.map(group =>
+    textElement('li', `Chose ${names.get(group.best)}. ${group.reason}. Alternates: ${group.alternates.map(id => names.get(id)).join(', ')}.`)));
   if (!draftPlan) return;
   for (const section of draftPlan.sections) {
     const block = document.createElement('details'); block.open = draftPlan.sections.length <= 10;
     const count = section.ids.length;
     block.append(textElement('summary', `${section.title} · ${count} ${count === 1 ? 'photo' : 'photos'}`));
-    if (!section.ids.length) block.append(textElement('p', 'An empty little spot. Add labels in your collection, then rebuild your drafts.'));
+    if (!section.ids.length) {
+      const message = draftPlan.aiGroups
+        ? 'AI left this slot empty. Review your picks or adjust the draft quantities.'
+        : 'Add labels in your collection, then rebuild your drafts.';
+      block.append(textElement('p', message));
+    }
     const row = document.createElement('div'); row.className = 'draft-row';
     section.ids.forEach((id, index) => {
       const photo = photos.find(p => p.id === id); const card = document.createElement('figure');
@@ -463,6 +486,15 @@ function renderDrafts() {
       if (section.type === 'Frame') {
         const ppi = Math.min(photo.width / draftPlan.settings.frameWidth, photo.height / draftPlan.settings.frameHeight);
         card.append(textElement('p', `${photo.width} × ${photo.height} original pixels · about ${Math.round(ppi)} pixels/inch at this size. ${ppi < 200 ? 'May look soft; inspect the original.' : 'Pixel count only; focus and print quality still need review.'} Full image fits with margins; no crop.`));
+        const frameFile = textElement('button', 'Download frame photo');
+        frameFile.type = 'button';
+        frameFile.addEventListener('click', () => runExport(frameFile, 'Preparing the frame photo…', 'tripbox-frame.jpg', () => DraftExports.shutterflyPhoto(photo)));
+        const shutterfly = textElement('a', 'Create framed print on Shutterfly');
+        shutterfly.href = 'https://www.shutterfly.com/p/wall-art/framed-prints/upload-your-own-design-framed-print';
+        shutterfly.target = '_blank';
+        shutterfly.rel = 'noopener noreferrer';
+        shutterfly.className = 'original-link';
+        card.append(frameFile, shutterfly);
       }
       for (const delta of [-1, 1]) {
         const button = textElement('button', delta < 0 ? '← Earlier' : 'Later →');
@@ -482,18 +514,53 @@ function renderDrafts() {
   }
 }
 $('build-drafts').addEventListener('click', buildPlan);
+function saveFile(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+async function runExport(button, pending, filename, createFile) {
+  if (button.getAttribute('aria-busy') === 'true') return;
+  const status = $('export-status');
+  button.setAttribute('aria-busy', 'true');
+  status.textContent = pending;
+  try {
+    saveFile(await createFile(), filename);
+    status.textContent = 'Your download is ready.';
+  } catch (error) {
+    status.textContent = error.message || 'The download couldn’t be created. Try again.';
+  } finally {
+    button.removeAttribute('aria-busy');
+  }
+}
+function exportCurrentPlan(button, title, filename, createFile) {
+  if (!draftPlan) return;
+  const plan = { ...draftPlan, sections: draftPlan.sections.map(section => ({ ...section, ids: [...section.ids] })) };
+  const indexed = new Map(photos.map(photo => [photo.id, photo]));
+  runExport(button, title, filename, () => createFile(plan, indexed));
+}
+$('export-booklet').addEventListener('click', event => {
+  exportCurrentPlan(event.currentTarget, 'Preparing your booklet…', 'tripbox-draft-booklet.pdf', DraftExports.booklet);
+});
+$('export-book-photos').addEventListener('click', event => {
+  exportCurrentPlan(event.currentTarget, 'Preparing ordered book photos…', 'tripbox-shutterfly-book.zip', DraftExports.bookPhotos);
+});
 $('export-plan').addEventListener('click', () => {
   if (!draftPlan) { $('draft-status').textContent = 'Create your drafts first, then save the plan.'; return; }
   const plan = { name: draftPlan.name, settings: draftPlan.settings, note: 'Planning file only. No photos, account access, or automatic publishing. Keep original files separately.', sections: draftPlan.sections.map(section => ({ type: section.type, title: section.title, photos: section.ids.map(id => { const p = photos.find(photo => photo.id === id); return { id: p.id, filename: p.name, width: p.width, height: p.height, sha256: p.digest }; }) })) };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(plan, null, 2)], { type: 'application/json' }));
-  const link = document.createElement('a'); link.href = url; link.download = 'tripbox-draft-plan.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  saveFile(new Blob([JSON.stringify(plan, null, 2)], { type: 'application/json' }), 'tripbox-draft-plan.json');
 });
 for (const id of ['post-count', 'post-size', 'story-count', 'book-pages', 'page-size', 'frame-count', 'frame-size', 'frame-orientation', 'frame-mat', 'colors', 'people-priority']) {
   $(id).addEventListener('change', () => { invalidateDrafts(); render(); $('draft-status').textContent = 'Options changed. Rebuild drafts to apply them. Existing labels are preserved.'; });
 }
 function invalidateDrafts() {
+  draftInputsVersion++;
   if (!draftPlan) return;
-  draftPlan = null; $('drafts').replaceChildren();
+  draftPlan = null;
+  renderDrafts();
   $('draft-status').textContent = 'Your picks changed. Rebuild drafts to use the latest choices.';
 }
 function visiblePhotos(duplicateIds) {
@@ -591,8 +658,9 @@ $('confirm-new-project').addEventListener('click', () => {
   if (importing || examplesBusy) return;
   photos.forEach(p => { URL.revokeObjectURL(p.url); URL.revokeObjectURL(p.originalUrl); });
   photos.length = 0; choiceHistory.length = 0; reviewIds = []; draftPlan = null;
+  draftInputsVersion++;
   $('name').value = ''; $('collection-name').textContent = 'My memory pile';
-  $('drafts').replaceChildren(); $('draft-status').textContent = '';
+  renderDrafts(); $('draft-status').textContent = '';
   importPreviews.replaceChildren();
   updatePhotoPicker(0);
   $('analysis-status').textContent = 'New project ready. Your style library is still here.';

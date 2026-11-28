@@ -82,5 +82,37 @@ class HTTPTests(unittest.TestCase):
                 self.send({'photos': [{'id': 4, 'image': IMAGE}], 'count': 1})
             self.assertEqual(ctx.exception.code, 429)
 
+    def test_hosted_draft_requires_origin_and_returns_validated_order(self):
+        import io
+        from urllib.error import HTTPError
+        from urllib.request import Request, urlopen
+        from test_draft_ai import envelope, request_body, response_body
+
+        def send(origin=None, method=None):
+            headers = {'Content-Type': 'application/json'}
+            if origin:
+                headers['Origin'] = origin
+            body = None if method == 'OPTIONS' else json.dumps(request_body()).encode()
+            return urlopen(Request(self.base + '/api/draft', data=body, headers=headers, method=method))
+
+        fake = io.BytesIO(json.dumps(envelope(response_body())).encode())
+        with patch.dict(server.os.environ, {
+            'RENDER': 'true', 'OPENROUTER_API_KEY': 'test-only', 'OPENROUTER_MODEL': server.MODEL
+        }), patch.object(server, 'urlopen', return_value=fake) as upstream:
+            for origin in (None, 'https://example.org'):
+                with self.assertRaises(HTTPError) as ctx:
+                    send(origin)
+                self.assertEqual(ctx.exception.code, 403)
+            with send(server.PUBLIC_ORIGIN, 'OPTIONS') as response:
+                self.assertEqual(response.status, 204)
+                self.assertEqual(response.headers['Access-Control-Allow-Origin'], server.PUBLIC_ORIGIN)
+            with send(server.PUBLIC_ORIGIN) as response:
+                self.assertEqual(json.load(response), response_body())
+            self.assertEqual(upstream.call_count, 1)
+            with self.assertRaises(HTTPError) as ctx:
+                send(server.PUBLIC_ORIGIN)
+            self.assertEqual(ctx.exception.code, 429)
+
+
 if __name__ == '__main__':
     unittest.main()

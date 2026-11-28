@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tripbox · Your memories, beautifully gathered</title>
+<meta name="tripbox-draft-api" content="https://tripbox-ai-ast10049.onrender.com">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="workspace.css?v=20261125-1">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0" integrity="sha384-gnyZit14c5lnGcarmA166QQjjJXpucw25ogZXuwH3HxxY904zHkBqmxVpelsPorb" crossorigin="anonymous" defer></script>
@@ -11,8 +12,9 @@
 <script src="curation.js" defer></script>
 <script src="reference-store.js" defer></script>
 <script src="account-library.js?v=20261118-1" defer></script>
-<script src="app.js?v=20261128-1" defer></script>
-<script src="ai.js" defer></script>
+<script src="draft-exports.js?v=20261128-1" defer></script>
+<script src="app.js?v=20261128-2" defer></script>
+<script src="ai.js?v=20261128-2" defer></script>
 <script src="cards.js?v=20261118-1" defer></script>
 <script src="workspace.js?v=20261125-1" defer></script>
 <style>
@@ -94,6 +96,19 @@ input[type=file]::file-selector-button{min-height:44px;background:#e7ddf0}
   object-fit: cover;
   background: var(--accent-soft);
 }
+.ai-draft-panel {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.ai-draft-panel h3 { margin: 0 0 8px; }
+.ai-draft-panel p { margin-bottom: 12px; }
+.ai-draft-panel .save-choice { margin: 12px 0; }
+.ai-draft-panel .library-actions button { font-size: 14px; }
+#ai-status { margin-top: 10px; font-size: 14px; }
+#ai-similar-list { padding-left: 20px; }
+#shutterfly-book { display: block; }
+#export-status:empty { display: none; }
 #name::placeholder{color:#76697e;opacity:1}
 button{transition:background-color .18s ease-out,border-color .18s ease-out}button.primary{background:#654588;border-color:#654588}.primary:hover{background:#50336f}
 #empty{background:#eee7f5;padding:42px 24px;text-align:left;border-radius:12px;color:#594468}
@@ -128,7 +143,7 @@ input,textarea{caret-color:var(--accent)}*{scrollbar-color:#bba9cb #f8f6f2}
 <a href="#drafts-section"><span>03</span><strong>Create drafts</strong><small>Make a plan for your stories and keepsakes.</small></a>
 </div>
 </section>
-<details class="privacy-details"><summary>How your photos and data are handled</summary><aside class="privacy-note">Local matching keeps trip photos in this tab. When signed in, small style-reference previews are saved to your account so you can use them on another device. The optional local AI action sends previews to OpenRouter and its model provider only with your permission. Originals are never changed.</aside>
+<details class="privacy-details"><summary>How your photos and data are handled</summary><aside class="privacy-note">Local matching keeps trip photos in this tab. When signed in, small style-reference previews are saved to your account so you can use them on another device. AI drafting shares small previews with OpenRouter and its model provider after you check the sharing box and request a draft. Originals are never changed.</aside>
 <p class="privacy-note">This prototype uses PostHog for pageviews, clicks, and masked session replay. Photo areas and input values are excluded from replay.</p>
 </details>
 <div class="setup-layout">
@@ -146,7 +161,16 @@ input,textarea{caret-color:var(--accent)}*{scrollbar-color:#bba9cb #f8f6f2}
   <progress id="progress" value="0" max="1" hidden aria-label="Photo import progress"></progress>
   <ul id="import-previews" class="photo-import-previews ph-no-capture" role="list" aria-label="Added photo previews" tabindex="0" hidden></ul>
 </div>
-<p>Bring the adventure, the party, the in-between moments. We’ll help you find the keepers, one memory at a time.</p>
+<div class="ai-draft-panel">
+  <h3>Create your first draft with AI</h3>
+  <p>AI compares similar shots, chooses the strongest photos, and orders your Instagram, photo-book, and frame drafts. It uses your style references when you’ve added them.</p>
+  <label class="save-choice"><input id="ai-consent" type="checkbox" disabled> Share small previews with OpenRouter and its model provider for this draft.</label>
+  <div class="library-actions">
+    <button id="ai-draft" class="primary" type="button" disabled>Create AI draft</button>
+    <button id="ai-reconnect" type="button" hidden>Reconnect to AI</button>
+  </div>
+  <p id="ai-status" role="status">Checking AI availability…</p>
+</div>
 <details class="import-help"><summary>Bringing photos from your phone?</summary><p class="phone-tip">On your phone, tap the picker and choose multiple photos from your library. On a Mac? AirDrop photos from your phone first, then choose them here. The app must be opened on your phone to use its photo library.</p></details>
 <p>JPG, PNG, and other images your browser can read are welcome. Some HEIC phone photos need conversion to JPG first. Import uses small previews; your originals stay untouched.</p>
 </section>
@@ -190,7 +214,7 @@ input,textarea{caret-color:var(--accent)}*{scrollbar-color:#bba9cb #f8f6f2}
 </div>
 <p id="example-status" role="status">No examples yet. Add some to enable style-informed suggestions.</p>
 </section></div>
-<section id="project-options"><div class="section-heading"><div><h2>What are we making?</h2><p>Start with these quantities. You can change them before creating your drafts.</p></div></div><label for="people-priority">Instagram photo mix</label><select id="people-priority"><option value="people">Prioritize me and other people</option><option value="balanced">Balance all subjects</option></select><p class="helper">In Review picks, tag photos as “Me” or “Other people.” Those tags guide selection; Tripbox does not recognize faces or identify you automatically.</p><details class="output-options"><summary>Adjust quantities, color mood, and frame options</summary><label for="colors">Color mood</label><select id="colors"><option value="examples">Follow my examples</option><option value="bright">Bright and colorful</option><option value="soft">Soft and neutral</option></select>
+<section id="project-options"><div class="section-heading"><div><h2>What are we making?</h2><p>Start with these quantities. You can change them before creating your drafts.</p></div></div><label for="people-priority">Instagram photo mix</label><select id="people-priority"><option value="people">Prioritize me and other people</option><option value="balanced" selected>Use a mix of subjects</option></select><p class="helper">For browser suggestions, optional subject tags can guide the mix.</p><details class="output-options"><summary>Adjust quantities, color mood, and frame options</summary><label for="colors">Color mood</label><select id="colors"><option value="examples">Follow my examples</option><option value="bright">Bright and colorful</option><option value="soft">Soft and neutral</option></select>
 <div class="preferences">
 <label>Instagram posts<input id="post-count" type="number" min="0" max="20" value="1"></label>
 <label>Photos per post (1–20)<input id="post-size" type="number" min="1" max="20" value="10"></label>
@@ -202,11 +226,6 @@ input,textarea{caret-color:var(--accent)}*{scrollbar-color:#bba9cb #f8f6f2}
 <label>Frame orientation<select id="frame-orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
 <label>Frame mat<select id="frame-mat"><option value="white">White</option><option value="cream">Cream</option><option value="black">Black</option></select></label></div>
 </details><div class="primary-actions"><button id="analyze" type="button" class="primary">Suggest picks locally</button><a href="#gallery">Or review photos myself</a></div><p id="analysis-status" role="status">Add trip photos to begin. Reference photos are optional. Suggestions use local visual measurements and your subject tags. Regenerating replaces automatic picks and preserves your explicit keeps.</p>
-<div class="ai-options"><h3>Try AI recommendations · local app</h3>
-<p>AI reviews the first 12 non-skipped photos in import order and up to 3 style references. It adds up to 6 Post suggestions and preserves your existing picks. For a small risk test, import a batch you have already reviewed yourself.</p>
-<label class="save-choice"><input id="ai-consent" type="checkbox"> Allow these previews to be sent to OpenRouter and its model provider for this AI action.</label>
-<button id="ai-suggest" type="button" disabled>Ask AI for Post picks</button>
-<p id="ai-status" role="status">Checking local AI server…</p></div>
 </section>
 <section id="gallery"><div class="section-heading"><div><h2>Review your picks</h2><p>Keep what matters. Skip the rest. Tag yourself to make Instagram picks more personal.</p></div><button id="start-review" type="button">Review one at a time</button></div><h3 id="collection-name">My memory pile</h3><div class="toolbar"><button id="all" aria-pressed="true">All photos</button><button id="shortlist" aria-pressed="false">Keepers</button><button id="unreviewed" aria-pressed="false">Unreviewed</button><button id="skipped" aria-pressed="false">Skipped</button><label class="filter-label" for="subject-filter">Show<select id="subject-filter"><option value="all">All subjects</option><option value="me">Me</option><option value="people">Other people</option><option value="scenery">Scenery</option><option value="unknown">Not tagged</option></select></label><strong id="count" aria-live="polite">0 keepers · 0 photos</strong></div><div class="review-tools"><button id="duplicates" type="button">Compare similar shots</button><button id="undo-choice" type="button" disabled>Undo last choice</button><p id="duplicate-status">Add photos to compare similar shots.</p></div><p id="message" role="status"></p><p id="empty"><strong>Your next “remember when” starts here.</strong>Add photos above to start gathering your favorite faces, faraway places, and moments worth coming back to.</p><div class="ph-no-capture grid" id="grid"></div><button id="more" type="button" hidden>Show more photos</button></section>
 <section id="groups" class="groups-section">
@@ -223,6 +242,10 @@ input,textarea{caret-color:var(--accent)}*{scrollbar-color:#bba9cb #f8f6f2}
   <p>Turn your labeled keepers into posts, Stories, photo-book pages, and frames. <a href="#start">Change the quantities</a> before rebuilding. Move photos earlier or later to change their order.</p>
   <button id="build-drafts" type="button" class="primary">Create / rebuild my drafts</button>
   <p id="draft-status" role="status"></p>
+  <details id="ai-similar-groups" class="ph-no-capture" hidden>
+    <summary>Review AI’s similar-photo groups</summary>
+    <ul id="ai-similar-list"></ul>
+  </details>
   <div class="draft-handoff">
     <div>
       <h3>Share on Instagram</h3>
@@ -232,11 +255,26 @@ input,textarea{caret-color:var(--accent)}*{scrollbar-color:#bba9cb #f8f6f2}
       </ol>
     </div>
     <div>
-      <h3>Keep a copy of the plan</h3>
-      <p id="plan-help">The JSON lists filenames, order, and settings for your records.</p>
-      <button id="export-plan" type="button" aria-describedby="plan-help">Download plan (.json)</button>
+      <h3>Download your drafts</h3>
+      <p>Save your Instagram, photo-book, and frame drafts as one booklet.</p>
+      <div class="library-actions">
+        <button id="export-booklet" class="primary" type="button" disabled>Download booklet (PDF)</button>
+        <button id="export-plan" type="button" aria-describedby="plan-help">Download plan (.json)</button>
+      </div>
+      <p class="helper" id="plan-help">The JSON lists filenames, order, and settings.</p>
     </div>
   </div>
+  <div class="draft-handoff" id="shutterfly-book" hidden>
+    <div>
+      <h3>Create your photo book on Shutterfly</h3>
+      <p>Download and unzip the numbered JPEGs. Upload them to Shutterfly and use their numbers to follow your draft order.</p>
+      <div class="library-actions">
+        <button id="export-book-photos" type="button">Download book photos (ZIP)</button>
+        <a href="https://www.shutterfly.com/photo-books/" target="_blank" rel="noopener noreferrer">Open Shutterfly photo books</a>
+      </div>
+    </div>
+  </div>
+  <p id="export-status" role="status"></p>
   <div class="ph-no-capture" id="drafts"></div>
   <p class="helper">Trip photos and drafts clear on refresh. Your signed-in style library saves separately.</p>
 </section>
@@ -263,7 +301,7 @@ input,textarea{caret-color:var(--accent)}*{scrollbar-color:#bba9cb #f8f6f2}
 <p class="helper">Use K to keep, S to skip, U to undo, or arrow keys to move. Escape closes review.</p>
 </dialog>
 <dialog id="new-project-dialog" aria-labelledby="new-project-title"><h2 id="new-project-title">Start a new project?</h2><p>This clears this trip’s photos, picks, and drafts. Your style references stay available. Download any draft plan you want to keep first.</p><form method="dialog"><button>Keep working</button><button id="confirm-new-project" type="button" class="primary">Start new project</button></form></dialog>
-<footer><span class="footer-memory">For the moments you’ll want to live twice.</span>Made for memories · Local visual matching · No live Instagram connection, automatic posting, or print ordering. Optional AI recommendations require the local server.</footer>
+<footer><span class="footer-memory">For the moments you’ll want to live twice.</span>Made for memories · Local visual matching · No live Instagram connection, automatic posting, or print ordering. AI drafting uses OpenRouter with your permission.</footer>
 </div>
 </div>
 </main>

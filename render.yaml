@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: tripbox-ai-ast10049
+    runtime: python
+    plan: free
+    buildCommand: python -m compileall -q server.py draft_ai.py
+    startCommand: python server.py
+    healthCheckPath: /healthz
+    envVars:
+      - key: OPENROUTER_API_KEY
+        sync: false

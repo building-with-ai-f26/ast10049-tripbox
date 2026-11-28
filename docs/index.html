@@ -232,13 +232,12 @@
 
       <p>
         <strong>Current Status:</strong>
-        Build 3: live keepsake dashboard, Google sign-in, and account-backed style references. The optional AI action still runs only in the local app.
+        The prototype includes photo import previews, a prompt to create the first draft with AI, and combined booklet and Shutterfly downloads. The app shows when the hosted model is available.
       </p>
 
       <p>
         <strong>Demo:</strong>
-        Import photos → add style examples → review suggested picks and
-        similar shots → create post, Story, book-page, and frame drafts.
+        Import photos, add style examples if you have them, then create drafts and review the order for posts, Stories, photo-book pages, and frames.
       </p>
 
       <figure>
@@ -257,10 +256,8 @@
 
       <p class="meta">
         <a href="prototype/">Open the interactive Tripbox prototype</a>
-        and choose photos from your device to begin. The public demo uses local visual matching.
-        The real AI action runs through <code>python3 server.py</code> on the builder’s laptop;
-        GitHub Pages does not run that backend. AI preview sharing requires an explicit checkbox.
-        Originals stay on the device. Trip selections clear on refresh; signed-in style-reference previews and selected style preferences save to the account. Existing browser-only libraries can be imported explicitly.
+        and choose photos from your device to begin. The app checks the free Render backend for AI availability. You choose when to share small previews for an AI draft. Browser suggestions are also available.
+        Originals stay on your device. Trip selections clear on refresh. Signed-in style-reference previews and selected style preferences save to the account.
       </p>
     </section>
 
@@ -281,7 +278,7 @@
       <p>The user should be able to download one booklet with all of those drafts. For print, TripBox should prepare the selected images in draft order and send the user to Shutterfly’s photo-book or framed-print editor. Creating a saved Shutterfly project directly requires verified partner access.</p>
 
       <h3>Build 3: hosting and security choices</h3>
-      <p>The beginner-lane product page and static prototype are served by GitHub Pages. Local visual matching works in the browser; the existing optional AI server is local-only. Render is being considered for a secured live AI service, but no public AI deployment has been verified.</p>
+      <p>Build 3 used GitHub Pages for the Product Page and prototype, with model calls limited to the laptop. GitHub Pages still serves the app. The new AI draft panel connects to a separate free Render service.</p>
       <p>A Supabase project and Google OAuth configuration support live Google sign-in. Google sign-in and account-backed style-library previews are live. The style-library table has RLS and owner-only policies; an anonymous public-key request was denied, a two-identity SQL test blocked cross-account access, and a synthetic reference saved in one live test account did not appear in the other.</p>
       <p>Trip photos remain in the browser tab; signed-in users save small style-reference previews and selected style choices to their account. Existing browser references can be imported explicitly. Amanda reports that she signed in on her phone, her saved style carried over to her computer, and she added and reviewed a photo on her phone. An editable 5 × 7 birthday card draft is available in Card Studio; saved birthdays, birthday Story drafts, Instagram integration and face recognition remain future work. See <a href="https://github.com/building-with-ai-f26/ast10049-tripbox/blob/main/SECURITY.md">the Build 3 security review</a>.</p>
       <p class="meta">This page and the prototype use PostHog for pageviews, clicks, and masked session replay.
@@ -307,19 +304,10 @@
 
       <p>
         <strong>The “After” workflow:</strong>
-        I add a trip, supply examples of my taste, and choose what I want to
-        make. Tripbox suggests picks by purpose and groups similar shots.
-        I review and replace selections, then arrange drafts for sharing and
-        keeping. An optional local AI action sends up to 12 trip previews and 3 supplied style references
-        through OpenRouter for up to 6 editable Post suggestions. Learning a personal model
-        and connecting directly to Instagram remain future work.
+        I add my trip photos and any style examples, then request a first draft. When AI is available, it groups repeated scenes, picks the strongest shots, and puts each format in order. I can review and adjust the drafts before saving one booklet or taking the print photos to Shutterfly.
       </p>
 
-      <p><strong>How personalized selection works today:</strong> Tripbox can propose picks instead of requiring every photo to be chosen manually.
-        Local matching uses visual features, supplied style examples, subject tags, and current-project keeps/skips.
-        The optional AI action uses up to 12 non-skipped previews and 3 style references to suggest Post picks.
-        It does not train or improve a persistent preference model from your review history. Saved style references can be reused;
-        automatic learning from Keep/Skip choices across trips is future work.</p>
+      <p><strong>Personalized selection.</strong> AI drafting uses up to 60 photo previews and six supplied style references to plan a mix of people, scenery, and details. Drafts remain editable. Browser suggestions use visual features, style examples, optional tags, and current-project keeps and skips.</p>
 
       <h3>2. Scope &amp; Explicit Non-Goals</h3>
 
@@ -400,12 +388,8 @@
 
       <p>
         <strong>Simple Architecture:</strong>
-        Browser imports and resizes local photos → optional explicit preview-sharing consent →
-        POST /api/recommend on the laptop’s Python server → OpenRouter /chat/completions
-        with nvidia/nemotron-3.5-super-vl:free → validated photo IDs and explanations → editable Post picks → drafts.
-        Local matching and approximate duplicate grouping remain available without an API call.
-        Card creation uses the kept original photo and a browser canvas; the PNG and copied text are downloaded locally.
-        Opening a provider link sends no photos or messages automatically. The new card studio also works on the public static demo.
+        The browser builds small sheets of numbered previews after the user allows sharing for an AI draft. The Render service calls OpenRouter and validates the returned photo groups and order before the app displays the drafts.
+        The browser generates the booklet, numbered book JPEGs, framed-print JPEGs, and card downloads. Users upload print files inside Shutterfly.
       </p>
 
       <p class="meta">
@@ -598,8 +582,7 @@
             a two-minute rollback, and record the final video.
           </li>
           <li>
-            <strong>Launch results and final polish:</strong>
-            Not yet recorded.
+            <strong>AI and print workflow prototype.</strong> The free Render service passed its health check. Desktop and phone-sized browser tests with 40 synthetic photos and a mocked model response verified grouping, ordered drafts, a seven-page combined PDF, numbered book JPEGs, and a frame JPEG. A real OpenRouter curation check is pending service configuration.
           </li>
           <li>
             <strong>Cost &amp; time:</strong>

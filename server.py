@@ -1,4 +1,4 @@
-"""Loopback-only Tripbox server. No dependencies; secrets never enter docs/."""
+"""TripBox browser API. Local by default, with a bounded Render mode."""
 import base64
 import binascii
 import json
@@ -11,10 +11,24 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from draft_ai import MAX_PHOTOS, prepare_draft_request, validate_draft_response
+
 ROOT = Path(__file__).resolve().parent
 DOCS = ROOT / 'docs'
 MODEL = 'nvidia/nemotron-3.5-super-vl:free'
 MAX_BODY = 6 * 1024 * 1024
+PUBLIC_ORIGIN = 'https://building-with-ai-f26.github.io'
+
+
+def hosted():
+    return os.environ.get('RENDER') == 'true'
+
+
+def active_model():
+    model = os.environ.get('OPENROUTER_MODEL', MODEL)
+    if hosted() and not model.endswith(':free'):
+        return None
+    return model
 
 
 def load_env():
@@ -92,6 +106,7 @@ class Handler(SimpleHTTPRequestHandler):
     ai_lock = threading.Lock()
     calls = 0
     last_call = 0
+    quota_day = None
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(DOCS), **kwargs)
@@ -101,6 +116,8 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
     def allowed_origin(self):
+        if hosted():
+            return self.headers.get('Origin') == PUBLIC_ORIGIN
         hosts = {f'127.0.0.1:{self.server.server_port}', f'localhost:{self.server.server_port}'}
         host = self.headers.get('Host', '')
         origin = self.headers.get('Origin')
@@ -109,6 +126,10 @@ class Handler(SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
+        if hosted():
+            self.send_header('Vary', 'Origin')
+            if self.allowed_origin():
+                self.send_header('Access-Control-Allow-Origin', PUBLIC_ORIGIN)
         super().end_headers()
 
     def reply(self, status, value):
@@ -119,11 +140,28 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def do_OPTIONS(self):
+        if not hosted() or self.path != '/api/draft' or not self.allowed_origin():
+            return self.reply(403, {'error': 'Open TripBox to create a draft.'})
+        self.send_response(204)
+        self.send_header('Access-Control-Allow-Methods', 'POST, OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self.end_headers()
+
     def do_GET(self):
+        if hosted() and self.path == '/healthz':
+            return self.reply(200, {'status': 'ok'})
         if not self.allowed_origin():
             return self.reply(403, {'error': 'Open this app from localhost.'})
         if self.path == '/api/status':
-            return self.reply(200, {'configured': bool(os.environ.get('OPENROUTER_API_KEY')), 'model': os.environ.get('OPENROUTER_MODEL', MODEL)})
+            model = active_model()
+            return self.reply(200, {
+                'configured': bool(os.environ.get('OPENROUTER_API_KEY') and model),
+                'model': model,
+                'max_draft_photos': MAX_PHOTOS,
+            })
+        if hosted():
+            return self.reply(404, {'error': 'Not found.'})
         # Restrict all static requests to docs/, including resolved symlinks.
         path = Path(self.translate_path(self.path)).resolve()
         if not path.is_relative_to(DOCS.resolve()):
@@ -133,37 +171,51 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         if not self.allowed_origin():
             return self.reply(403, {'error': 'Requests must come from this local app.'})
-        if self.path != '/api/recommend':
+        is_draft = self.path == '/api/draft'
+        if not is_draft and (hosted() or self.path != '/api/recommend'):
             return self.reply(404, {'error': 'Not found.'})
         if self.headers.get_content_type() != 'application/json':
             return self.reply(415, {'error': 'Send JSON.'})
-        if not os.environ.get('OPENROUTER_API_KEY'):
-            return self.reply(503, {'error': 'Save OPENROUTER_API_KEY in .env, then restart python3 server.py.'})
+        model = active_model()
+        if not (os.environ.get('OPENROUTER_API_KEY') and model):
+            message = 'AI drafting is being set up.' if hosted() else 'Set OPENROUTER_API_KEY and restart the local server.'
+            return self.reply(503, {'error': message})
         if not Handler.ai_lock.acquire(blocking=False):
             return self.reply(429, {'error': 'An AI request is already running. Please wait.'})
         try:
+            if hosted():
+                today = time.strftime('%Y-%m-%d', time.gmtime())
+                if Handler.quota_day != today:
+                    Handler.quota_day = today
+                    Handler.calls = 0
             if Handler.calls >= 20 or (Handler.calls > 0 and time.monotonic() - Handler.last_call < 5):
-                return self.reply(429, {'error': 'Local request limit reached. Wait five seconds, or restart the server after 20 calls.'})
+                message = 'TripBox’s free AI quota is busy. Try again later.' if hosted() else 'Local request limit reached. Wait five seconds, or restart the server after 20 calls.'
+                return self.reply(429, {'error': message})
             try:
                 size = int(self.headers.get('Content-Length', '0'))
                 if not 0 < size <= MAX_BODY:
-                    return self.reply(413, {'error': 'Request is too large. Use at most 12 previews.'})
-                payload, ids, count = prepare_request(json.loads(self.rfile.read(size)))
+                    return self.reply(413, {'error': 'The preview request is too large.'})
+                body = json.loads(self.rfile.read(size))
+                if is_draft:
+                    payload, ids, slots = prepare_draft_request(body, image_url, model)
+                else:
+                    payload, ids, slots = prepare_request(body)
             except (ValueError, TypeError):
-                return self.reply(400, {'error': 'Invalid request. Use 1–12 JPEG previews, at most 3 references, and 1–6 picks.'})
+                return self.reply(400, {'error': 'TripBox could not read the preview request. Check your photos and draft options.'})
             Handler.calls += 1
             Handler.last_call = time.monotonic()
             req = Request('https://openrouter.ai/api/v1/chat/completions',
                           data=json.dumps(payload).encode(),
                           headers={'Authorization': 'Bearer ' + os.environ['OPENROUTER_API_KEY'],
-                                   'Content-Type': 'application/json', 'X-Title': 'Tripbox Build 2'})
+                                   'Content-Type': 'application/json', 'X-Title': 'TripBox'})
             try:
                 with urlopen(req, timeout=60) as response:
-                    result = json.loads(response.read())
-                self.reply(200, validate_response(result, ids, count))
+                    result = json.loads(response.read(1_000_000))
+                result = validate_draft_response(result, ids, slots) if is_draft else validate_response(result, ids, slots)
+                self.reply(200, result)
             except HTTPError as error:
-                message = {401: 'OpenRouter rejected the key. Check .env and restart the server.',
-                           402: 'OpenRouter needs credits or a higher key limit.',
+                message = {401: 'The AI service could not authenticate.',
+                           402: 'The AI service has reached its provider limit.',
                            429: 'OpenRouter is busy. Wait before trying again.'}.get(error.code, 'OpenRouter could not complete this request. Your existing picks were kept.')
                 self.reply(502, {'error': message})
             except TimeoutError:
@@ -171,7 +223,7 @@ class Handler(SimpleHTTPRequestHandler):
             except (URLError, OSError):
                 self.reply(504, {'error': 'Could not reach OpenRouter. Check your connection and try again.'})
             except (ValueError, TypeError):
-                self.reply(502, {'error': 'AI returned an invalid selection. Your existing picks were kept.'})
+                self.reply(502, {'error': 'AI returned an incomplete result. Your existing picks are still available.'})
         finally:
             Handler.ai_lock.release()
 
@@ -179,8 +231,9 @@ class Handler(SimpleHTTPRequestHandler):
 if __name__ == '__main__':
     load_env()
     port = int(os.environ.get('PORT', '8000'))
-    print(f'Tripbox: http://127.0.0.1:{port}/prototype/ (Ctrl+C to stop)')
+    bind = '0.0.0.0' if hosted() else '127.0.0.1'
+    print(f'TripBox listening on port {port}')
     try:
-        ThreadingHTTPServer(('127.0.0.1', port), Handler).serve_forever()
+        ThreadingHTTPServer((bind, port), Handler).serve_forever()
     except KeyboardInterrupt:
         print('Tripbox stopped.')

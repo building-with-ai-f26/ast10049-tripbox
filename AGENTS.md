@@ -4,11 +4,11 @@
 
 ## 1. Project Overview
 - **Product:** Tripbox helps review trip photos and create editable sharing/keepsake drafts. PRD and build log: `docs/index.html`.
-- **Core workflow:** import photos → local or optional AI recommendations → review picks → assign purposes → build/export a draft plan.
+- **Core workflow:** import photos → create the first draft with AI when available → review/edit → export the booklet or print files. Browser suggestions support the manual path.
 - **Stack:** static HTML/CSS/JavaScript, Python 3.10+ standard-library server, OpenRouter chat completions, IndexedDB style library, PostHog.
-- **Structure:** `docs/` is the GitHub Pages root; `docs/prototype/` is the app; `docs/analytics.js` configures public analytics; `docs/prototype/cards.js` renders cards and exports PNGs; `server.py` runs only on the laptop; `tests/` holds verification.
-- **AI:** `docs/prototype/ai.js` sends at most 12 JPEG previews and 3 references after consent. `server.py` keeps the key private, validates requests/results, and returns picks/usage. Never send originals, filenames, or photo content to analytics.
-- **Publishing:** GitHub Pages serves `main` → `/docs`. It cannot execute `server.py`; public AI remains disabled. Edit source inside `docs/prototype/`.
+- **Structure:** `docs/` is the GitHub Pages root; `docs/prototype/` is the app; `docs/analytics.js` configures public analytics; `docs/prototype/cards.js` renders cards and exports PNGs; `server.py` runs locally and as the free Render API; `tests/` holds verification.
+- **AI:** `docs/prototype/ai.js` sends sheets of up to 60 photo previews and six style references after consent. `server.py` keeps the key private and validates photo groups and draft order. Never send originals, filenames, or photo content to analytics.
+- **Publishing:** GitHub Pages serves `main` → `/docs`. The separate Render service handles AI requests. Edit source inside `docs/prototype/`.
 
 ## 2. Commands
 - **Dependencies:** Python 3.10+ and a modern browser. No pip/npm install needed for the app.
@@ -17,7 +17,7 @@
 - **Static demo only:** `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` (no AI endpoint).
 - **Tests:** `python3 -m unittest discover -s tests -v`; `node --check docs/prototype/ai.js`; `node --check docs/prototype/app.js`; `node --check docs/analytics.js`; `node tests/test_analytics.cjs`; `node tests/test_cards.cjs`; `git diff --check`.
 - **Live checks:** see `tests/build-2-verification.md`. Paid calls need a configured key, internet, and credits. Use only synthetic or explicitly permitted photos.
-- **Limits:** 6 MB request, 12 candidate previews, 3 references, 6 picks, 800 output tokens, one concurrent call, five seconds between calls, 20 calls per server start. Set a provider key spending limit too.
+- **Limits:** AI drafts have a 6 MB request limit and up to 60 trip photos and six style references. The hosted service allows a single active call, a five-second cooldown, and 20 calls per process per UTC day. Hosted models must be free variants.
 
 ## Card studio
 - Choose among kept, non-skipped photos. Card previews/export use original local photos, never a provider upload.

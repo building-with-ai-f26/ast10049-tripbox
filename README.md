@@ -11,16 +11,12 @@ Tripbox helps turn camera-roll chaos into favorites for Instagram posts, Stories
 
 ## Try the core workflow
 
-The public demo needs no account or API key and uses local visual matching. The optional Build 2 AI action requires the local Python server and a private OpenRouter key. Open the app on the device containing your photos.
+1. Add your trip photos. Add style references in **My style** if you have past favorites.
+2. When AI is available, allow preview sharing and choose **Create AI draft**. The model reviews up to 60 photos and six style references and returns ordered drafts for posts, Stories, a photo book, and frames.
+3. Review and adjust the draft, or use the browser suggestions and manual review tools.
+4. Choose **Download booklet (PDF)** for one copy of the drafts. For print, download the numbered book JPEGs or a frame JPEG and open the corresponding Shutterfly editor.
 
-1. Name your trip and choose a few JPG or PNG photos from your device. Some HEIC photos may need conversion to JPG.
-2. Optionally add past favorites or Instagram screenshots as style references.
-3. Adjust the quantities for posts, Stories, photo-book pages, and frames.
-4. Generate suggested picks, review similar shots, and keep or skip photos. Tag photos as “Me,” “Other people,” or “Scenery” to guide selection.
-5. Assign favorites to their uses, create drafts, and reorder photos.
-6. Save a draft plan as JSON or download your untouched originals.
-
-Trip photos and working selections stay in the current tab and clear on refresh. Style references persist in this browser only when you choose to save the library. A draft-plan download contains filenames and settings, not the photos themselves.
+Trip photos and working selections stay in the current tab and clear on refresh. Saved account style references can be reused. The browser creates the booklet and the print downloads.
 
 ## Make postcards, thank-you notes, and invitations
 
@@ -34,17 +30,15 @@ Exports are 1800 × 1200, 2100 × 1500, or 1500 × 2100 pixels respectively, mat
 
 **No direct account connection is configured.** The links do not transmit photos, copy messages into provider accounts, order prints, or send invitations. Direct Canva OAuth requires a registered developer integration; Shutterfly currently uses manual upload. The card studio works on GitHub Pages as well as locally, with no additional model/API charge.
 
-## What works today—and what is still a prototype
+## AI and publishing
 
-The public demo uses local visual matching. The local app can also send up to 12 candidate previews and 3 style references to the free `nvidia/nemotron-3.5-super-vl:free` model through OpenRouter, after explicit preview-sharing permission. It returns up to 6 editable Post suggestions, keeps existing choices, and supports batch Undo. Free-provider availability and rate limits can prevent a response; there is no paid fallback. It supports photo import, style references, keep/skip review, similar-shot groups, and planning layouts. It does not connect to Instagram, recognize faces, publish posts, order prints, or produce finished print-ready books. Visitors use their own photos; projects are not shared between people or devices.
+GitHub Pages serves the UI. The public app checks the separate Render backend for model access. In the AI workflow, the user approves a one-time request with small previews. The backend sends the request to OpenRouter and checks that every photo is accounted for and that ordered selections use valid group winners. Hosted mode accepts free model variants, and manual suggestions and drafts are available from the browser.
 
-## Public access and accessibility
-
-GitHub Pages serves the product page and prototype from `main` → `/docs`. Anyone with the prototype link can open it without a GitHub account. Local matching processes photos in the browser. The optional AI action sends resized previews through the loopback-only server to OpenRouter and its model provider. Originals are not uploaded.
+Shutterfly receives files when the user uploads them in its editor. The app creates a draft booklet PDF and separate JPEGs for the Shutterfly workflow.
 
 The prototype includes responsive layouts, labeled controls, visible keyboard focus, status announcements, and reduced-motion support. In photo review, use **K** to keep, **S** to skip, **U** to undo, arrow keys to move, and **Escape** to close. Full keyboard, screen-reader, contrast, and mobile usability testing is still needed; these features are not a claim of complete accessibility.
 
-## Run locally — Build 2 AI app
+## Run locally with OpenRouter
 
 Use Python 3.10+ and a modern browser. No pip/npm dependencies are required.
 
@@ -109,3 +103,7 @@ Edit the prototype directly in `docs/prototype/` so future changes are included 
 ## Build 2 builder report — November 15
 
 Amanda reported 5 hours and a $20/month coding subscription. Estimated allocation: ~$5/week using a four-week month (~$1/hour at 5 hours/week); this is not measured token spending. Verified free OpenRouter calls reported $0. Builder feedback: the workflow works well, but picks need to understand personal preferences better. Measured real-trip comparison, outside feedback, learning practice, and Icerynk submission remain pending.
+
+## Render deployment
+
+The free Render service runs `python server.py` and uses `/healthz` for health checks. Set `OPENROUTER_API_KEY` privately in Render’s environment settings. The GitHub Pages origin can request `/api/status` and `/api/draft`. The prototype’s `tripbox-draft-api` meta element identifies the deployed backend.

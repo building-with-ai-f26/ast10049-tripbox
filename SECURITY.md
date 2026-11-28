@@ -65,3 +65,10 @@ TripBox is a GitHub Pages prototype that processes photos in the browser. Its op
 - Verify phone events and replay masking, and privacy during a real OAuth callback.
 - Test restoration in a separate environment. Direct signed-in API isolation and existing-browser style import remain unverified.
 - Before any public AI rollout, verify request limits, abuse controls, origin validation and provider spending caps.
+
+## November 28 hosted AI preparation
+
+- The Render health endpoint responded successfully. The status endpoint reported that the model key still needs configuration at the time of the check.
+- AI drafting requires a user action and sends numbered JPEG sheets through Render to OpenRouter. The app bounds payload size and photo count, checks the browser origin, and validates group membership and output IDs before applying a draft. The render service reads its provider key from its environment.
+- Hosted mode only accepts free model variants, uses a cooldown, allows one in-flight call, and limits calls per running process. The local counter resets on a free Render restart. OpenRouter applies its separate free-account limits. The origin check is a browser rule rather than authentication.
+- Synthetic model-response tests checked a multi-sheet draft and the local exports. Real provider behavior, a production abuse review, and physical-phone checks remain open.
