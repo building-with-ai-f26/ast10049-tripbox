@@ -52,7 +52,9 @@ function render() {
   const visible = visiblePhotos(duplicateIds);
   $('empty').hidden = visible.length > 0;
   $('empty').textContent = !photos.length ? 'Add trip photos to start reviewing your picks.' : 'No photos in this view. Try All photos or a different subject filter.';
-  $('more').hidden = visible.length <= visibleLimit;
+  const more = $('more');
+  more.hidden = visible.length <= visibleLimit;
+  if (!more.hidden) more.textContent = `Show more photos (${visibleLimit} of ${visible.length} shown)`;
   $('grid').replaceChildren();
   for (const photo of visible.slice(0, visibleLimit)) {
     const card = document.createElement('article');
@@ -187,31 +189,73 @@ async function makePreview(file) {
     return { url: URL.createObjectURL(blob), blob, features, width, height, digest };
   } finally { URL.revokeObjectURL(source); }
 }
-$('files').addEventListener('change', async event => {
+const photoInput = $('files');
+const choosePhotos = $('choose-photos');
+const importPreviews = $('import-previews');
+const importStatus = $('import-status');
+
+function updatePhotoPicker(firstNewPhoto, rejected = 0) {
+  const items = document.createDocumentFragment();
+  for (const photo of photos.slice(firstNewPhoto)) {
+    const thumbnail = document.createElement('img');
+    thumbnail.alt = photo.name;
+    thumbnail.loading = 'lazy';
+    thumbnail.decoding = 'async';
+    thumbnail.src = photo.url;
+    const item = document.createElement('li');
+    item.append(thumbnail);
+    items.append(item);
+  }
+  importPreviews.append(items);
+
+  const total = photos.length;
+  importPreviews.hidden = total === 0;
+  choosePhotos.textContent = total === 0 ? 'Choose photos' : 'Add more photos';
+  const count = total === 0 ? 'No photos added yet.' : `${total} ${total === 1 ? 'photo' : 'photos'} added.`;
+  const error = rejected
+    ? ` Couldn’t open ${rejected} ${rejected === 1 ? 'file' : 'files'}. Try JPG for HEIC or unsupported images.`
+    : '';
+  importStatus.textContent = count + error;
+}
+
+choosePhotos.addEventListener('click', () => {
+  if (!importing) photoInput.click();
+});
+photoInput.addEventListener('change', async () => {
   if (importing) return;
-  const files = [...event.target.files];
+  const files = [...photoInput.files];
   if (!files.length) return;
+  const firstNewPhoto = photos.length;
+  const progress = $('progress');
   invalidateDrafts();
-  importing = true; event.target.disabled = true; render();
-  $('progress').hidden = false; $('progress').max = files.length; $('progress').value = 0;
-  let added = 0, rejected = 0;
+  importing = true;
+  photoInput.disabled = true;
+  choosePhotos.setAttribute('aria-disabled', 'true');
+  progress.hidden = false;
+  progress.max = files.length;
+  progress.value = 0;
+  let rejected = 0;
   try {
+    render();
     for (const [index, file] of files.entries()) {
-      $('import-status').textContent = `Unpacking memories… ${index + 1} of ${files.length}`;
+      importStatus.textContent = `Adding photo ${index + 1} of ${files.length}…`;
       if (!file.type.startsWith('image/') && !/\.(jpe?g|png|webp|heic|heif|gif|avif)$/i.test(file.name)) { rejected++; }
       else {
         try {
           const preview = await makePreview(file);
-          photos.push({ id: nextId++, name: file.name, ...preview, file, originalUrl: URL.createObjectURL(file), selected: false, labels: new Set() }); added++;
+          photos.push({ id: nextId++, name: file.name, ...preview, file, originalUrl: URL.createObjectURL(file), selected: false, labels: new Set() });
         } catch { rejected++; }
       }
-      $('progress').value = index + 1;
+      progress.value = index + 1;
       if ((index + 1) % 10 === 0) { render(); await new Promise(resolve => setTimeout(resolve, 0)); }
     }
-    $('import-status').textContent = `Welcome to the pile: ${added} photo${added === 1 ? '' : 's'}.${rejected ? ` Couldn’t open ${rejected} file(s). Try converting HEIC or unsupported images to JPG; damaged files may also fail.` : ''}`;
   } finally {
-    importing = false; event.target.disabled = false; event.target.value = '';
-    $('progress').hidden = true;
+    importing = false;
+    photoInput.disabled = false;
+    photoInput.value = '';
+    choosePhotos.removeAttribute('aria-disabled');
+    progress.hidden = true;
+    updatePhotoPicker(firstNewPhoto, rejected);
     const groups = Curation.groups(photos).filter(g => g.length > 1);
     $('duplicate-status').textContent = `${groups.length} possible duplicate groups · ${groups.reduce((n, g) => n + g.length, 0)} photos. Review rather than delete.`;
     render();
@@ -354,7 +398,7 @@ $('analyze').addEventListener('click', () => {
       if (existing.length + added >= needs[purpose]) break;
       if (favorites().some(p => p.labels.has(purpose) && Curation.similar(p, photo))) continue;
       photo.selected = true; photo.labels.add(purpose); photo.autoLabels.add(purpose); added++;
-      photo.reason = `Suggested for ${purpose}: ${purpose === 'Post' && photo.subject === 'me' && config.people !== 'balanced' ? 'you tagged yourself in this photo; ' : purpose === 'Post' && photo.subject === 'people' && config.people !== 'balanced' ? 'you tagged other people; ' : ''}${photo.manualKeep ? 'your explicit keep; ' : ''}local color, detail, and variety. Similar shots filtered. Review before using.`;
+      photo.reason = `Suggested for ${purpose}: ${purpose === 'Post' && photo.subject === 'me' && config.people !== 'balanced' ? 'you tagged yourself in this photo; ' : purpose === 'Post' && photo.subject === 'people' && config.people !== 'balanced' ? 'you tagged other people; ' : ''}${photo.manualKeep ? 'your explicit keep; ' : ''}local color, detail, and variety. Check for similar shots before using this pick.`;
     }
     const total = favorites().filter(p => p.labels.has(purpose)).length;
     report.push(`${purpose}: ${total} / ${needs[purpose]} requested${total < needs[purpose] ? ' (fewer distinct eligible shots)' : total > needs[purpose] ? ' (manual labels exceed request)' : ''}`);
@@ -548,7 +592,9 @@ $('confirm-new-project').addEventListener('click', () => {
   photos.forEach(p => { URL.revokeObjectURL(p.url); URL.revokeObjectURL(p.originalUrl); });
   photos.length = 0; choiceHistory.length = 0; reviewIds = []; draftPlan = null;
   $('name').value = ''; $('collection-name').textContent = 'My memory pile';
-  $('drafts').replaceChildren(); $('draft-status').textContent = ''; $('import-status').textContent = '';
+  $('drafts').replaceChildren(); $('draft-status').textContent = '';
+  importPreviews.replaceChildren();
+  updatePhotoPicker(0);
   $('analysis-status').textContent = 'New project ready. Your style library is still here.';
   $('duplicate-status').textContent = 'Add photos to compare similar shots.';
   $('subject-filter').value = 'all'; view = 'all'; visibleLimit = 40;

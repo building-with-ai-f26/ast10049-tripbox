@@ -266,13 +266,14 @@
 
     <!-- LIVING PRD -->
     <section id="prd">
-      <h2>Living PRD v4 · Updated November 26, 2026</h2>
+      <h2>Living PRD v4 · Updated November 28, 2026</h2>
 
       <p class="meta">
         Current implementation, early user feedback, and the risk-test plan.
       </p>
 
-      <h3>Build 4 · From photo review to sharing</h3>
+      <h3>Build 4 · From photo import to sharing</h3>
+      <p>After import, the photo picker should show thumbnails and the total number of photos added. The review gallery should show how many photos are displayed when more are available. Suggestions should prompt users to check for repeated scenes during review.</p>
       <p>Early tester feedback changed the requirements for the review and draft flow. Changing a pick should preserve the user’s place in the gallery. The bottom of review should confirm the keeper count and lead directly to drafts with the current selections. Post and Story drafts should offer the original photos for manual sharing and explain what the separate JSON plan contains.</p>
       <p>My Style offers two ways to supply examples for recommendations. Choose favorite photos or screenshots, or select an unzipped Instagram export that contains photos and their JSON references. See the <a href="#build-4">Build 4 before-and-after notes</a>.</p>
 
@@ -569,6 +570,8 @@
         <ul>
           <li><strong>Track B · User experience.</strong> Amanda reported two testers on November 25. One tester flagged the scroll jump after deselecting a photo, the missing next step after review, and confusion about sharing to Instagram. The likely PostHog match is the 11:47 a.m. New York time recording, which shows visits to Add photos and Review picks. The deselection issue came from the tester’s feedback and was reproduced separately with synthetic photos.</li>
           <li><strong>Positive review.</strong> In feedback Amanda shared, the 10:53 a.m. New York time tester wrote, <q>Love the look and feel now! It has really gone up a notch since last week and the aesthetic doesn't feel AI-y, but looks really elite. Looks and feels AMAZING!! Go queen!</q> Their comments highlight the redesign’s visual polish and how much it improved since last week. The PostHog replay shows the tester opening the live prototype in one click from the Product Page.</li>
+          <li><strong>Confirm the photo import.</strong> On November 28, a tester saw the file picker say “No file chosen” after importing 40 photos and asked to see the photos in the picker. The picker now shows the total and scrollable thumbnails together. Review picks also says how many photos are displayed when more are available. A desktop and phone-sized Chrome check confirmed 40 previews, then 42 after a second batch with one unreadable file.</li>
+          <li><strong>Review similar scenes.</strong> The November 28 tester found three similar photos among the automatic Photo Book picks. The browser compares patterns at fixed positions, so a change in framing can cause it to miss repeated scenes. Suggestion copy now asks users to check for similar shots before using a pick.</li>
           <li><strong>Preserve review position.</strong> Before, removing a photo in Keepers sent focus to the filters and jumped back up the page. In a 16-photo browser test it jumped about 3,100 pixels on desktop and 7,600 at phone size. After, the gallery held its position on both and focus moved to the next keeper.</li>
           <li><strong>Make the next action visible.</strong> Before, Review picks ended with photo groups and users had to find Create drafts in the navigation. After, a keeper count and a Next button at the bottom lead to Create drafts with the same selections and labels.</li>
           <li><strong>Explain Instagram sharing.</strong> Before, a prominent JSON download gave no clear path to Instagram. After, Post and Story drafts offer original photo downloads and steps for sharing inside Instagram. The separate JSON download is labeled as a personal planning file. My Style explains how to import photos or an Instagram export for references.</li>
