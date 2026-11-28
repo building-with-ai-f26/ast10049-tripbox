@@ -1,36 +1,21 @@
-# Build 4: Test.py (Choose Domain Evals or User Replays)
+# Build 4 · Test & Improve
 
-Optional working notes. Publish your required build log on `docs/index.html`; no separate journal submission is required.
+Due Monday, November 30, 2026 at noon New York time. The [public Build 4 log](https://building-with-ai-f26.github.io/ast10049-tripbox/#build-4) is the submission record.
 
-**Build due:** Monday, Nov 30, 2026 at 12:00 PM (Noon)
+## What shipped
 
----
+[PR #27](https://github.com/building-with-ai-f26/ast10049-tripbox/pull/27) fixed review position, added a direct path from picks to drafts, and explained how to use original photos for Instagram. [PR #28](https://github.com/building-with-ai-f26/ast10049-tripbox/pull/28) added tester feedback. [PR #29](https://github.com/building-with-ai-f26/ast10049-tripbox/pull/29) documented the link and replay checks. [PR #30](https://github.com/building-with-ai-f26/ast10049-tripbox/pull/30) added photo import previews and a clear count, labeled gallery pagination, and clarified the similar-shot review message. Commits landed on November 25, 26, and 28 in New York time.
 
-## 1. What you made
-- **PRs / Commits shipped:** 
-- **Product Page URL / local demo evidence:** 
-- **Summary of what works now:** 
+## Track B evidence
 
-## 2. Evidence from your chosen track
-- **Track A — Domain quality:** 3–4 rubric rules, 10 cases (5 normal, 3 messy, 2 adversarial), before/after results, and one outside target-user review.
-- **Track B — User friction:** 3–5 outside users, uncoached attempts and replay findings, fixes to the top three friction points, and before/after evidence.
-- **What the evidence changed in PRD v4:** 
+Amanda reported three testers. Two November 25 replays were reviewed. Amanda confirmed that the November 28 tester was outside class, worked without coaching, and received the recording notice. That tester saw a disabled model-powered AI control and repeated scenes in automatic suggestions. They wanted photos visible after import, one booklet for all outputs, and Shutterfly for the book and frame. The likely 5:25 p.m. New York time replay shows two launches from the Product Page. The later findings come from the tester’s feedback. A masked screenshot of the replay and synthetic before-and-after screenshots were saved for submission.
 
-## 3. What the agent did
-- **Agent(s) & Model(s) used:** 
-- **How you briefed/directed it (key prompts or `AGENTS.md` updates):** 
-- **Where you had to step in, edit by hand, or reset context:** 
+A desktop and phone-sized Chrome comparison reproduced the empty file-picker message after 40 imports and verified the new count and thumbnails. A second batch brought the visible total to 42 and identified one unreadable file. Screenshot crops from the reported repeated scene exceeded the browser matcher’s similarity cutoff.
 
-## 4. What didn't work
-- **Bugs, agent loops, or broken assumptions:** 
-- **How you diagnosed and fixed (or rolled back) them:** 
+## What changed in PRD v4
 
-## 5. What it cost
-- **Agent / Token spend this week:** `$___`
-- **Hosting / API runtime spend this week:** `$___`
-- **Your hours spent this week:** `___ hrs`
-- **Cumulative project spend to date:** `$___`
+AI should pick, group, and order photos for the first draft using visual quality, style examples, and a mix of people and scenery. Review comes after the draft. The combined booklet and Shutterfly print workflow are product requirements.
 
-## 6. Pod Critique Sign-off
-- **Tested by podmate(s):** 
-- **Key feedback to address next:**
+## Work and spend
+
+Amanda supplied the test feedback and product decisions. Codex reproduced the issues, implemented the shipped fixes, and ran local and deployed browser checks. Amanda reported about five hours. The estimated allocation from the previously reported $20 monthly subscription is about $5. Additional spend remains unconfirmed. The December 1 pod check-in is a separate assignment.
