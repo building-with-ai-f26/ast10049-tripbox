@@ -274,8 +274,8 @@
       <p>Early tester feedback changed the requirements for the review and draft flow. Changing a pick should preserve the user’s place in the gallery. The bottom of review should confirm the keeper count and lead directly to drafts with the current selections. Post and Story drafts should offer the original photos for manual sharing and explain what the separate JSON plan contains.</p>
       <p>My Style offers two ways to supply examples for recommendations. Choose favorite photos or screenshots, or select an unzipped Instagram export that contains photos and their JSON references. See the <a href="#build-4">Build 4 before-and-after notes</a>.</p>
 
-      <p>The next version should generate the first draft with AI as soon as someone adds photos and approves preview sharing. It should recognize repeated scenes across changes in framing, choose the strongest photo in each group, use the person’s style references, and order a mix of people and scenery for Instagram, a photo book, and framed prints. Editing the draft comes afterward.</p>
-      <p>The user should be able to download one booklet with all of those drafts. For print, TripBox should prepare the selected images in draft order and send the user to Shutterfly’s photo-book or framed-print editor. Creating a saved Shutterfly project directly requires verified partner access.</p>
+      <p>After importing photos, a user can approve preview sharing and choose Create AI draft. The model compares repeated scenes across changes in framing, chooses a representative for each group, and uses supplied style references to select and order people and scenery for the drafts. Users can adjust the draft afterward.</p>
+      <p>Download booklet saves the Instagram, photo-book, and frame drafts in one PDF. TripBox also prepares numbered book JPEGs and frame files for upload in Shutterfly’s editors.</p>
 
       <h3>Build 3: hosting and security choices</h3>
       <p>Build 3 used GitHub Pages for the Product Page and prototype, with model calls limited to the laptop. GitHub Pages still serves the app. The new AI draft panel connects to a separate free Render service.</p>
@@ -582,7 +582,7 @@
             a two-minute rollback, and record the final video.
           </li>
           <li>
-            <strong>AI and print workflow prototype.</strong> The free Render service passed its health check. Desktop and phone-sized browser tests with 40 synthetic photos and a mocked model response verified grouping, ordered drafts, a seven-page combined PDF, numbered book JPEGs, and a frame JPEG. A real OpenRouter curation check is pending service configuration.
+            <strong>Live AI and print workflow.</strong> On November 28, the public app completed real OpenRouter drafts with six and 40 synthetic photos. The larger run included four preview sheets and a style reference. The model grouped three reframed lake shots from different sheets, chose one representative, and returned ordered picks for posts, Stories, a photo book, and frames. Earlier desktop and phone-sized browser tests also verified the combined PDF, numbered book ZIP, and frame JPEG downloads.
           </li>
           <li>
             <strong>Cost &amp; time:</strong>
