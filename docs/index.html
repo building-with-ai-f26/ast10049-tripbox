@@ -263,7 +263,7 @@
 
     <!-- LIVING PRD -->
     <section id="prd">
-      <h2>Living PRD v4 · Updated November 28, 2026</h2>
+      <h2>Living PRD v4 · Updated November 29, 2026</h2>
 
       <p class="meta">
         Current implementation, early user feedback, and the risk-test plan.
@@ -313,11 +313,9 @@
 
       <ul>
         <li>
-          <strong>In Scope (Core Workflow):</strong>
-          Add trip photos → provide style examples and preferences → review
-          suggested picks and duplicates → revise selections → create
-          output drafts. Use a keeper in the card studio, customize its message, download the artwork,
-          and finish it in Canva or Shutterfly with a manual upload.
+          <strong>Core workflow.</strong>
+          Add trip photos and any style examples, approve preview sharing, and create an AI draft.
+          Review or adjust its picks and order, then save the booklet or download print files for Shutterfly.
         </li>
 
         <li>
@@ -354,15 +352,14 @@
 
       <p>
         <strong>Current limits:</strong>
-        No overall import or favorites cap; only each carousel is limited to
-        20 photos. A simulated 240-photo-record check passed, but performance
+        Imports and favorites have no overall photo cap. Each carousel holds up to 20 photos,
+        and each AI draft reviews up to 60 photos. A simulated 240-photo-record check passed, but performance
         with 200+ real phone photos is unmeasured. Personal, Creator, and
         Business users can supply examples manually; no live Instagram
         connection is configured. Drafts can be reordered and exported as a planning file, but trip sessions and finished print-ready books
         are not saved. Card PNGs are flat artwork, not editable Canva projects or guaranteed printer-ready files;
         bleed, postcard backs, addresses, and vendor-template checks remain in the chosen service. Card text clears on refresh.
         Signed-in style-reference previews and selected style choices save to the account; original trip photos and draft sessions remain local.
-        AI evaluates a small batch, not an entire camera roll, and cannot identify who is in a photo.
       </p>
 
       <h3>
@@ -395,9 +392,9 @@
       <p class="meta">
         Built with HTML, CSS, and JavaScript. Small previews support browsing;
         original viewing and downloads use unchanged source files.
-        The API key is read from ignored <code>.env</code> by <code>server.py</code> and never served to the browser.
-        The backend uses no database and binds only to 127.0.0.1. Previously saved browser-only style references use IndexedDB and can be explicitly imported; signed-in style-reference previews use Supabase.
-        AI results require human review; authorized Instagram analysis is future work.
+        The Python service reads its OpenRouter key from Render’s environment. A local development server can
+        load the key from an ignored <code>.env</code> file and listens on <code>127.0.0.1</code>.
+        Previously saved browser-only style references use IndexedDB and can be explicitly imported. Signed-in style-reference previews use Supabase.
       </p>
 
       <h3>4. Unit Economics &amp; Analytics Snapshot (Updated Weekly)</h3>
