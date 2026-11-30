@@ -1,7 +1,7 @@
 # Build 3 security review
 
 ## My kind of app
-TripBox is a GitHub Pages prototype that processes photos in the browser. Its optional AI server is local-only. Google sign-in is live; on November 18 a real Google sign-in returned to the deployed app, and Amanda reported sign-in and sign-out working. Account-backed style-reference previews and selected style preferences are live; the style-library table uses owner-scoped RLS. Birthday storage is not implemented.
+TripBox is a GitHub Pages prototype that processes photos in the browser. Build 3 used a local Python server for optional OpenRouter calls. Build 4 added the hosted draft service described below. Google sign-in is live; on November 18 a real Google sign-in returned to the deployed app, and Amanda reported sign-in and sign-out working. Account-backed style-reference previews and selected style preferences are live; the style-library table uses owner-scoped RLS. Birthday storage is not implemented.
 
 ## What I checked
 - On November 17, 2026, searched the local working copy's `docs/` and `server.py` text source for common secret-key markers, including Supabase secret and service-role keys. This narrow pattern search returned no matches; it is not a full secret or history scan.
@@ -45,7 +45,7 @@ TripBox is a GitHub Pages prototype that processes photos in the browser. Its op
 ## Build 3 submission findings
 
 - **Signed-in isolation.** In the November 19 My style screenshots, a synthetic reference appeared in the first signed-in account. After refresh, the second signed-in account showed a different saved reference and the first account's synthetic reference was absent. Together with the rollback-only SQL test described above, this supports owner isolation in the observed UI and database tests. The anonymous HTTP 401 was a separate check.
-- **Deployment and storage scope.** The submitted prototype is static. Ordinary trip photos are processed in the browser. Saved style-reference previews and preferences use a Postgres row protected by RLS. Object-storage bucket controls and a public paid AI route are outside the current application flow. The optional AI server is local-only.
+- **Deployment and storage scope.** The submitted prototype is static. Ordinary trip photos are processed in the browser. Saved style-reference previews and preferences use a Postgres row protected by RLS. Object-storage bucket controls and a public paid AI route are outside the Build 3 application flow. The optional AI server ran locally at submission.
 - **Write limits and backups.** The checked-in migration caps a style-library payload at 8 MiB. A production database trigger now limits each signed-in account to 60 successful style-library writes in a one-minute window. See the November 21 verification below for the manual backup result.
 - **Dependency advisory review.** The [Supabase JavaScript security page](https://github.com/supabase/supabase-js/security) showed no published repository advisories when reviewed. The app pins Supabase JS to 2.119.0 and the earlier integrity check matched. The [PostHog JavaScript security page](https://github.com/PostHog/posthog-js/security) lists a historical XSS advisory. On November 21, the CDN script identified itself as PostHog JS 1.453.2, above the advisory’s patched version of 1.57.2. A fresh temporary npm lockfile using PostHog JS 1.453.2 and Supabase JS 2.119.0 was audited and npm returned zero known advisories. This covers the npm-resolved dependency tree for those versions. The unpinned CDN can change, and separately loaded replay assets were outside this audit.
 
@@ -64,7 +64,7 @@ TripBox is a GitHub Pages prototype that processes photos in the browser. Its op
 
 - Verify phone events and replay masking, and privacy during a real OAuth callback.
 - Test restoration in a separate environment. Direct signed-in API isolation and existing-browser style import remain unverified.
-- Before any public AI rollout, verify request limits, abuse controls, origin validation and provider spending caps.
+- Continue the production abuse review for the hosted AI service. The workspace spending cap is documented below.
 
 ## November 28 hosted AI preparation
 
@@ -72,3 +72,10 @@ TripBox is a GitHub Pages prototype that processes photos in the browser. Its op
 - AI drafting requires a user action and sends numbered JPEG sheets through Render to OpenRouter. The app bounds payload size and photo count, checks the browser origin, and validates group membership and output IDs before applying a draft. The render service reads its provider key from its environment.
 - Hosted mode only accepts free model variants, uses a cooldown, allows one in-flight call, and limits calls per running process. The local counter resets on a free Render restart. OpenRouter applies its separate free-account limits. The origin check is a browser rule rather than authentication.
 - Synthetic model-response tests checked a multi-sheet draft and the local exports. After Amanda set the key privately, Render deployed main at `e7c61ba`. The live prototype completed real free-model drafts with six and 40 synthetic photos. A production abuse review and physical-phone checks remain open.
+
+## November 30 OpenRouter spending cap
+
+- OpenRouter enforces a hard **$5 USD monthly credit budget** for the TripBox workspace. This is a shared limit across the workspace’s API keys. It resets on the first of the month at midnight UTC. OpenRouter rejects workspace requests once the budget is reached. The existing $4 daily budget also applies. [OpenRouter workspace budget documentation](https://learn.openrouter.ai/courses/openrouter-for-admins/set-up-workspaces)
+- Saved the budget and reloaded the OpenRouter workspace settings on November 30, 2026. The dashboard still showed **Monthly** and **$0.00 / $5.00** in current period spend.
+- Local AI picks read `OPENROUTER_API_KEY` from the environment or a private `.env` file. Use a key from the TripBox workspace for the workspace cap to apply. The key entry in the local setup returned HTTP 401 during verification, so a local model run remains unverified.
+- A separate hosted check returned a valid draft from the free model for a synthetic JPEG after the budget save. The hosted response included picks for all four formats.

@@ -263,7 +263,7 @@
 
     <!-- LIVING PRD -->
     <section id="prd">
-      <h2>Living PRD v4 · Updated November 29, 2026</h2>
+      <h2>Living PRD v4 · Updated November 30, 2026</h2>
 
       <p class="meta">
         Current implementation, early user feedback, and the risk-test plan.
@@ -278,7 +278,7 @@
       <p>Download booklet saves the Instagram, photo-book, and frame drafts in one PDF. TripBox also prepares numbered book JPEGs and frame files for upload in Shutterfly’s editors.</p>
 
       <h3>Build 3: hosting and security choices</h3>
-      <p>Build 3 used GitHub Pages for the Product Page and prototype, with model calls limited to the laptop. GitHub Pages still serves the app. The new AI draft panel connects to a separate free Render service.</p>
+      <p>Build 3 used GitHub Pages for the Product Page and prototype, with model calls limited to the laptop. GitHub Pages still serves the app. The new AI draft panel connects to a separate free Render service. Local AI runs should use a TripBox OpenRouter workspace key so the provider can enforce the <a href="https://github.com/building-with-ai-f26/ast10049-tripbox/blob/main/SECURITY.md#november-30-openrouter-spending-cap">workspace budget</a>.</p>
       <p>A Supabase project and Google OAuth configuration support live Google sign-in. Google sign-in and account-backed style-library previews are live. The style-library table has RLS and owner-only policies; an anonymous public-key request was denied, a two-identity SQL test blocked cross-account access, and a synthetic reference saved in one live test account did not appear in the other.</p>
       <p>Trip photos remain in the browser tab; signed-in users save small style-reference previews and selected style choices to their account. Existing browser references can be imported explicitly. Amanda reports that she signed in on her phone, her saved style carried over to her computer, and she added and reviewed a photo on her phone. An editable 5 × 7 birthday card draft is available in Card Studio; saved birthdays, birthday Story drafts, Instagram integration and face recognition remain future work. See <a href="https://github.com/building-with-ai-f26/ast10049-tripbox/blob/main/SECURITY.md">the Build 3 security review</a>.</p>
       <p class="meta">This page and the prototype use PostHog for pageviews, clicks, and masked session replay.
@@ -545,6 +545,7 @@
           <li><strong>What broke:</strong> Google sign-in originally returned to the GitHub Pages domain root and showed a 404. The redirect was updated to the prototype URL and a real Google sign-in returned to the live app.</li>
           <li><strong>What we learned:</strong> After creating a draft, the classmate asked how AI decides what goes into it. The public prototype recommends photos with local visual matching, then builds editable drafts from the reviewed selections. The question showed that the interface could explain those two steps more clearly.</li>
           <li><strong>Submission evidence:</strong> Two commits landed on separate days, November 18 and 19. The signed-in screenshots showed a synthetic saved reference in one account and its absence from the other after refresh. The anonymous 401 is recorded separately. A read-only manual production backup completed on November 21. Its private archive was verified to contain the style-library data and row-level security entries. Production now limits each signed-in account to 60 style saves per minute. The limit was tested locally and the production trigger was verified. A desktop replay hid the synthetic trip name and photo. A restore test and phone analytics remain open.</li>
+          <li><strong>November 30 follow-up.</strong> Verified a hard $5 USD monthly OpenRouter budget across the TripBox workspace. The budget and its verification are recorded in <a href="https://github.com/building-with-ai-f26/ast10049-tripbox/blob/main/SECURITY.md#november-30-openrouter-spending-cap">SECURITY.md</a>. The live PostHog replay is below.</li>
           <li><strong>Cost &amp; time:</strong> Amanda reports about 5 hours this week and a $20/month subscription. Estimated Build 3 subscription allocation: $20 ÷ 4 = ~$5 for the week, or ~$1 per hour at 5 hours. This is a portion of the monthly subscription, not an additional charge; other Build 3 costs have not yet been verified.</li>
         </ul>
         <figure id="build-3-posthog">
