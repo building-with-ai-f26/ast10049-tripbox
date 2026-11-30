@@ -282,7 +282,7 @@
       <p>A Supabase project and Google OAuth configuration support live Google sign-in. Google sign-in and account-backed style-library previews are live. The style-library table has RLS and owner-only policies; an anonymous public-key request was denied, a two-identity SQL test blocked cross-account access, and a synthetic reference saved in one live test account did not appear in the other.</p>
       <p>Trip photos remain in the browser tab; signed-in users save small style-reference previews and selected style choices to their account. Existing browser references can be imported explicitly. Amanda reports that she signed in on her phone, her saved style carried over to her computer, and she added and reviewed a photo on her phone. An editable 5 × 7 birthday card draft is available in Card Studio; saved birthdays, birthday Story drafts, Instagram integration and face recognition remain future work. See <a href="https://github.com/building-with-ai-f26/ast10049-tripbox/blob/main/SECURITY.md">the Build 3 security review</a>.</p>
       <p class="meta">This page and the prototype use PostHog for pageviews, clicks, and masked session replay.
-        In a November 21 desktop replay, PostHog hid the synthetic trip name and imported photo. Masking on a physical phone still needs verification. Analytics may be blocked by browser settings.</p>
+        In a November 21 desktop replay, PostHog hid the synthetic trip name and imported photo. A <a href="#build-3-posthog">masked replay from November 28</a> shows a visitor opening the live prototype. Masking on a physical phone still needs verification. Analytics may be blocked by browser settings.</p>
       <h3>1. Target User &amp; The Job to Be Done</h3>
 
       <p>
@@ -536,7 +536,7 @@
         </ul>
       </div>
 
-      <div class="log-entry">
+      <div class="log-entry" id="build-3">
         <h3>Build 3 · Go Live &amp; Security Audit (Due Nov 23 at noon)</h3>
         <ul>
           <li><strong>Lane and current site:</strong> Beginner lane. The static prototype is live on GitHub Pages. Amanda reports signing in, adding and reviewing a photo on her phone, and seeing her saved style carry over to her computer. A classmate completed the live phone workflow and created a draft.</li>
@@ -547,6 +547,12 @@
           <li><strong>Submission evidence:</strong> Two commits landed on separate days, November 18 and 19. The signed-in screenshots showed a synthetic saved reference in one account and its absence from the other after refresh. The anonymous 401 is recorded separately. A read-only manual production backup completed on November 21. Its private archive was verified to contain the style-library data and row-level security entries. Production now limits each signed-in account to 60 style saves per minute. The limit was tested locally and the production trigger was verified. A desktop replay hid the synthetic trip name and photo. A restore test and phone analytics remain open.</li>
           <li><strong>Cost &amp; time:</strong> Amanda reports about 5 hours this week and a $20/month subscription. Estimated Build 3 subscription allocation: $20 ÷ 4 = ~$5 for the week, or ~$1 per hour at 5 hours. This is a portion of the monthly subscription, not an additional charge; other Build 3 costs have not yet been verified.</li>
         </ul>
+        <figure id="build-3-posthog">
+          <a href="build-3-posthog-replay.png">
+            <img src="build-3-posthog-replay.png" width="2340" height="1338" loading="lazy" alt="PostHog shows a click on Try the prototype followed by a pageview for the live TripBox prototype. Text is masked and the account area is hidden." />
+          </a>
+          <figcaption><strong>Live PostHog evidence, November 28, 2026.</strong> The event list shows <code>clicked_try_product</code> followed by a pageview at <code>/ast10049-tripbox/prototype/</code>. The replay masks the app text and hides the account area.</figcaption>
+        </figure>
       </div>
 
       <div class="log-entry" id="build-4">
