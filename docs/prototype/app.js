@@ -1,6 +1,7 @@
 'use strict';
 const photos = [];
-const purposes = ['Post', 'Story', 'Photo Book', 'Frame'];
+const purposeLabels = { Post: 'Post', Story: 'Story', 'Photo Book': 'Photobook pages', Frame: 'Frame' };
+const purposes = Object.keys(purposeLabels);
 let view = 'all';
 let nextId = 0;
 let visibleLimit = 40;
@@ -134,7 +135,7 @@ function render() {
           $('count').textContent = `${favorites().length} keepers · ${photos.length} photos · ${favorites().filter(p => p.labels.has('Post')).length} / ${postLimit()} Post picks`;
           renderAlbums();
         });
-        label.append(check, document.createTextNode(purpose)); fieldset.append(label);
+        label.append(check, document.createTextNode(purposeLabels[purpose])); fieldset.append(label);
       }
       card.append(fieldset);
     }
@@ -147,8 +148,12 @@ function renderAlbums() {
   for (const purpose of purposes) {
     const group = favorites().filter(photo => photo.labels.has(purpose));
     const album = document.createElement('div'); album.className = 'album';
-    const heading = document.createElement('h3'); heading.textContent = `${purpose} · ${group.length}${purpose === 'Post' ? ` / ${postLimit()} planned slots` : ''}`; album.append(heading);
-    if (!group.length) { const p = document.createElement('p'); p.textContent = `No ${purpose} photos yet. Label a favorite above to add it here.`; album.append(p); }
+    const label = purposeLabels[purpose];
+    const heading = document.createElement('h3'); heading.textContent = `${label} · ${group.length}${purpose === 'Post' ? ` / ${postLimit()} planned slots` : ''}`; album.append(heading);
+    if (!group.length) {
+      const message = purpose === 'Photo Book' ? 'Label a favorite above to add it to your photobook pages.' : `No ${label} photos yet. Label a favorite above to add it here.`;
+      album.append(textElement('p', message));
+    }
     const row = document.createElement('div'); row.className = 'album-photos';
     for (const photo of group.slice(0, 20)) {
       const figure = document.createElement('figure'); const img = document.createElement('img');
@@ -425,7 +430,7 @@ function planFromAlbums(albums, config) {
   }
   add('Story', 'Story sequence', albums.Story.slice(0, config.stories));
   for (let i = 0; i < config.pages; i++) {
-    add('Photo Book', `Page ${i + 1}`, albums['Photo Book'].slice(i * config.perPage, (i + 1) * config.perPage));
+    add('Photo Book', `Photobook page ${i + 1}`, albums['Photo Book'].slice(i * config.perPage, (i + 1) * config.perPage));
   }
   albums.Frame.slice(0, config.frames).forEach((id, i) => {
     add('Frame', `Frame ${i + 1} · ${config.frameWidth} × ${config.frameHeight} in`, [id]);
@@ -618,7 +623,12 @@ function openReview(id) {
 function renderReview() {
   const photo = photos.find(p => p.id === reviewIds[reviewIndex]);
   if (!photo) return;
-  $('review-image').src = photo.url; $('review-image').alt = photo.name;
+  const slot = $('review-image-slot');
+  const image = slot.firstElementChild || new Image();
+  image.id = 'review-image';
+  image.src = photo.url;
+  image.alt = photo.name;
+  if (!image.parentElement) slot.append(image);
   $('review-title').textContent = photo.name;
   $('review-position').textContent = `${reviewIndex + 1} of ${reviewIds.length}`;
   $('review-state').textContent = photo.excluded ? 'Skipped' : photo.manualKeep ? 'Kept by you' : photo.selected ? 'Suggested pick · your choice' : 'Ready to review';

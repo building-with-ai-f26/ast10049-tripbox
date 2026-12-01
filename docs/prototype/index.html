@@ -5,7 +5,8 @@
 <title>Tripbox · Your memories, beautifully gathered</title>
 <meta name="tripbox-draft-api" content="https://tripbox-ai-ast10049.onrender.com">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="workspace.css?v=20261125-1">
+<link rel="stylesheet" href="workspace.css?v=20261201-1">
+<link rel="stylesheet" href="birthday.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0" integrity="sha384-gnyZit14c5lnGcarmA166QQjjJXpucw25ogZXuwH3HxxY904zHkBqmxVpelsPorb" crossorigin="anonymous" defer></script>
 <script src="account.js?v=20261118-2" defer></script>
 <script src="../analytics.js?v=20261117-2" defer></script>
@@ -13,10 +14,13 @@
 <script src="reference-store.js" defer></script>
 <script src="account-library.js?v=20261118-1" defer></script>
 <script src="draft-exports.js?v=20261128-1" defer></script>
-<script src="app.js?v=20261128-2" defer></script>
+<script src="app.js?v=20261201-1" defer></script>
 <script src="ai.js?v=20261128-2" defer></script>
-<script src="cards.js?v=20261118-1" defer></script>
-<script src="workspace.js?v=20261125-1" defer></script>
+<script src="cards.js?v=20261201-1" defer></script>
+<script src="birthday-data.js" defer></script>
+<script src="birthday-photos.js" defer></script>
+<script src="birthday-workshop.js" defer></script>
+<script src="workspace.js?v=20261201-1" defer></script>
 <style>
 /* Keepsake styling lives with this prototype; workflow and photo handling are unchanged. */
 main{max-width:1320px}
@@ -125,7 +129,7 @@ input,textarea{caret-color:var(--accent)}*{scrollbar-color:#bba9cb #f8f6f2}
 <header class="masthead"><a class="wordmark" href="#home"><svg class="brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M8 22 24 15l16 7v14L24 43 8 36V22Z" fill="#e8b8aa" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="m8 22 16 7 16-7M24 29v14" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="m8 17 15-7 17 7-16 7-16-7Z" fill="#fff9f2" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 2v5M10 5l3 4M38 5l-3 4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>TripBox<span aria-hidden="true">.</span></a><span class="local-badge">Originals stay on your device</span><button id="new-project" type="button">New project</button></header>
 <section class="account-section ph-no-capture" aria-labelledby="account-heading"><h2 id="account-heading">Your Tripbox account</h2><p>Sign in to use your style library across devices. Trip photos stay on this device.</p><button id="account-signin" type="button" disabled>Continue with Google</button><button id="account-signout" type="button" hidden>Sign out</button><p id="tripbox-auth-status" role="status">Checking sign-in availability…</p></section>
 <div class="workspace-shell">
-<nav class="app-nav" aria-label="Your workspace"><a href="#home">Home</a><a href="#start">Add photos</a><a href="#gallery">Review picks</a><a href="#drafts-section">Create drafts</a><a href="#card-studio">Card studio</a><a href="#taste" class="library-link">My style</a><span class="coming-soon">Birthday workshop <small>Coming soon</small></span></nav>
+<nav class="app-nav" aria-label="Your workspace"><a href="#home">Home</a><a href="#start">Add photos</a><a href="#gallery">Review picks</a><a href="#drafts-section">Create drafts</a><a href="#birthday-workshop">Birthday Workshop</a><a href="#card-studio">Card studio</a><a href="#taste" class="library-link">My style</a></nav>
 <div class="workspace-content">
 <section id="dashboard" aria-label="Your TripBox home">
 <div class="workspace-intro">
@@ -135,7 +139,7 @@ input,textarea{caret-color:var(--accent)}*{scrollbar-color:#bba9cb #f8f6f2}
 <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/></svg>Life’s big events</span>
 <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M20 5c-2-2-5-1-8 2-3-3-6-4-8-2s-2 5 1 8l7 7 7-7c3-3 3-6 1-8Z"/></svg>Everyday magic</span>
 </div></div>
-<aside class="memory-keepsake" aria-label="A little reminder"><img src="birthday-memory.jpg" alt="" width="620" height="620"><strong>Good times.<br>Great keepers.</strong><span>A little less scroll. A lot more soul.</span></aside>
+<aside class="memory-keepsake"><img src="birthday-memory.jpg" alt="" width="620" height="620"><strong>Good times.<br>Great keepers.</strong><a href="#birthday-workshop">Open Birthday Workshop</a></aside>
 </div>
 <div class="dashboard-steps" aria-label="Your next steps">
 <a href="#start"><span>01</span><strong>Add photos</strong><small>Gather moments from a trip, celebration, or ordinary day.</small></a>
@@ -219,7 +223,7 @@ input,textarea{caret-color:var(--accent)}*{scrollbar-color:#bba9cb #f8f6f2}
 <label>Instagram posts<input id="post-count" type="number" min="0" max="20" value="1"></label>
 <label>Photos per post (1–20)<input id="post-size" type="number" min="1" max="20" value="10"></label>
 <label>Story photos<input id="story-count" type="number" min="0" max="200" value="8"></label>
-<label>Photo-book pages<input id="book-pages" type="number" min="0" max="200" value="12"></label>
+<label>Photobook pages<input id="book-pages" type="number" min="0" max="200" value="12"></label>
 <label>Photos per page<input id="page-size" type="number" min="1" max="6" value="2"></label>
 <label>Frame photos<input id="frame-count" type="number" min="0" max="50" value="2"></label>
 <label>Frame size<select id="frame-size"><option value="4,6">4 × 6 inches</option><option value="5,7">5 × 7 inches</option><option value="8,10" selected>8 × 10 inches</option><option value="11,14">11 × 14 inches</option></select></label>
@@ -292,9 +296,132 @@ input,textarea{caret-color:var(--accent)}*{scrollbar-color:#bba9cb #f8f6f2}
 <div class="library-actions"><a id="canva-handoff" href="https://www.canva.com/create/postcards/" target="_blank" rel="noopener noreferrer">Open Canva templates ↗</a><a href="https://www.shutterfly.com/cards-stationery/" target="_blank" rel="noopener noreferrer">Open Shutterfly cards ↗</a></div>
 <p class="helper">These are manual handoffs, not connected accounts. Tripbox does not read your Canva or Shutterfly library, upload automatically, place orders, or send invitations. The PNG has flattened text and no bleed; postcard backs, addresses, envelopes, and printer-specific templates are handled in your chosen service. Provider pricing and sign-in requirements apply.</p>
 </section>
+<section id="birthday-workshop" class="ph-no-capture" aria-labelledby="birthday-heading" hidden>
+  <header class="birthday-intro">
+    <div>
+      <h2 id="birthday-heading" tabindex="-1">Birthday Workshop</h2>
+      <p>Save their birthday and make an Instagram Story or a card with your photos.</p>
+    </div>
+    <img src="birthday-memory.jpg" alt="" width="620" height="620">
+  </header>
+  <div class="birthday-roster">
+    <div class="birthday-upcoming">
+      <h3>Upcoming birthdays</h3>
+      <p id="birthday-empty">Add a birthday to start planning.</p>
+      <ul id="birthday-people" class="birthday-people"></ul>
+      <div id="birthday-reminders" hidden>
+        <p id="birthday-reminder-dates"></p>
+        <button id="birthday-calendar" type="button">Download yearly reminders (.ics)</button>
+        <p class="helper">Import into Apple Calendar or Google Calendar and check that notifications are on. Manage imported reminders in your calendar.</p>
+      </div>
+    </div>
+    <form id="birthday-form" autocomplete="off">
+      <fieldset id="birthday-fields">
+        <legend id="birthday-form-title">Add a birthday</legend>
+        <label for="birthday-name">Name</label>
+        <input id="birthday-name" maxlength="48" required>
+        <div class="birthday-date-inputs">
+          <label>Month<select id="birthday-month" required></select></label>
+          <label>Day<select id="birthday-day" required></select></label>
+        </div>
+        <label class="save-choice"><input id="birthday-story-reminder" type="checkbox" checked> Remind me to post a Story on their birthday</label>
+        <label for="birthday-card-lead">Remind me to send a card</label>
+        <select id="birthday-card-lead">
+          <option value="7" selected>1 week before</option>
+          <option value="14">2 weeks before</option>
+          <option value="3">3 days before</option>
+          <option value="1">1 day before</option>
+          <option value="0">On their birthday</option>
+          <option value="">Off</option>
+        </select>
+        <div class="birthday-actions">
+          <button class="primary" type="submit">Save birthday</button>
+          <button id="birthday-cancel-edit" type="button" hidden>Cancel edit</button>
+          <button id="birthday-remove" type="button" hidden>Remove birthday</button>
+        </div>
+      </fieldset>
+      <p class="helper">Birthdays and reminder choices stay in this browser. Each TripBox sign-in has its own list.</p>
+      <p id="birthday-save-status" class="helper" role="status"></p>
+    </form>
+  </div>
+  <div id="birthday-maker" hidden>
+    <div class="birthday-maker-heading">
+      <h3 id="birthday-maker-title"></h3>
+      <button id="birthday-edit" type="button">Edit birthday</button>
+    </div>
+    <div class="birthday-memories">
+      <h4>Choose photos</h4>
+      <div class="birthday-import">
+        <input id="birthday-files" type="file" accept="image/*,.heic,.heif" multiple hidden>
+        <button id="birthday-choose" type="button" aria-describedby="birthday-import-status">Add photos from your camera roll</button>
+        <p id="birthday-import-status" class="helper" role="status">You can add more photos in batches.</p>
+      </div>
+      <details id="birthday-face-search">
+        <summary>Find this person in photos from the past year</summary>
+        <p class="helper">Choose a reference photo that shows only this person. TripBox checks photos you add in this browser and shows possible matches for you to review.</p>
+        <label class="save-choice"><input id="birthday-face-consent" type="checkbox"> I have permission to use these photos for face matching.</label>
+        <label for="birthday-reference">Reference photo</label>
+        <input id="birthday-reference" type="file" accept="image/*,.heic,.heif" disabled>
+        <label class="save-choice"><input id="birthday-include-unknown" type="checkbox"> Include photos with no capture date</label>
+        <div class="birthday-actions">
+          <button id="birthday-find" type="button" disabled>Find possible matches</button>
+          <button id="birthday-stop" type="button" hidden>Stop search</button>
+        </div>
+        <progress id="birthday-progress" aria-label="Photo search progress" hidden></progress>
+        <p id="birthday-face-status" class="helper" role="status"></p>
+      </details>
+      <div id="birthday-photo-browser" hidden>
+        <div class="birthday-picker-tools">
+          <label>Show photos<select id="birthday-filter">
+            <option value="all">All imported</option>
+            <option value="recent">Past year by capture date</option>
+            <option value="matches">Possible matches</option>
+          </select></label>
+          <button id="birthday-use-matches" type="button" hidden>Select possible matches</button>
+          <button id="birthday-clear" type="button">Clear imported photos</button>
+        </div>
+        <p id="birthday-photo-count" class="helper" role="status"></p>
+        <div id="birthday-photo-grid" class="birthday-photo-grid"></div>
+        <button id="birthday-more" type="button" hidden>Show more photos</button>
+      </div>
+    </div>
+    <div class="birthday-design">
+      <h4>Make your drafts</h4>
+      <div>
+        <label for="birthday-greeting">Greeting</label>
+        <input id="birthday-greeting" maxlength="64">
+        <label for="birthday-message">Message</label>
+        <textarea id="birthday-message" rows="3" maxlength="160"></textarea>
+        <label for="birthday-format">Preview format</label>
+        <select id="birthday-format">
+          <option value="story">Instagram Story · 9:16</option>
+          <option value="birthday">Birthday card · 5 × 7</option>
+        </select>
+        <div id="birthday-story-controls" hidden>
+          <p id="birthday-slide-count" class="helper"></p>
+          <div class="birthday-actions">
+            <button id="birthday-prev-slide" type="button">Previous slide</button>
+            <button id="birthday-next-slide" type="button">Next slide</button>
+            <button id="birthday-earlier" type="button">Move earlier</button>
+            <button id="birthday-later" type="button">Move later</button>
+          </div>
+        </div>
+        <label id="birthday-card-photo-label" hidden>Card photo<select id="birthday-card-photo"></select></label>
+        <button id="birthday-download" type="button" class="primary" disabled>Download Story slide (PNG)</button>
+        <p id="birthday-draft-status" class="helper" role="status"></p>
+      </div>
+      <div class="birthday-preview">
+        <p id="birthday-no-preview">Select a photo to preview your draft.</p>
+        <canvas id="birthday-preview" role="img" aria-label="Birthday draft preview" hidden></canvas>
+        <p id="birthday-format-help" class="helper" hidden></p>
+        <a id="birthday-print" href="https://www.shutterfly.com/cards-stationery/" target="_blank" rel="noopener noreferrer" hidden>Open Shutterfly cards</a>
+      </div>
+    </div>
+  </div>
+</section>
 <dialog id="review-dialog" class="review-dialog ph-no-capture" aria-labelledby="review-title">
 <div class="review-header"><h2 id="review-title">Review photo</h2><form method="dialog"><button aria-label="Close photo review">Close</button></form></div>
-<img id="review-image" alt="">
+<div id="review-image-slot"></div>
 <p id="review-position"></p><p id="review-state" role="status"></p>
 <div class="review-subjects" aria-label="Who is in this photo?"><span>In this photo</span><button id="tag-me" type="button">Me</button><button id="tag-people" type="button">Other people</button><button id="tag-scenery" type="button">Scenery</button><button id="tag-unknown" type="button">Not tagged</button></div>
 <div class="review-actions"><button id="review-prev" type="button">Previous</button><button id="review-skip" type="button">Skip <kbd>S</kbd></button><button id="review-keep" type="button" class="primary">Keep <kbd>K</kbd></button><button id="review-next" type="button">Next</button><button id="review-undo" type="button">Undo <kbd>U</kbd></button></div>

@@ -11,9 +11,10 @@
   const groups = document.getElementById('groups');
   const drafts = document.getElementById('drafts-section');
   const cards = document.getElementById('card-studio');
-  const panels = [dashboard, setup, options, gallery, groups, drafts, cards];
+  const birthdays = document.getElementById('birthday-workshop');
+  const panels = [dashboard, setup, options, gallery, groups, drafts, cards, birthdays];
   const routes = { home: 'home', start: 'photos', gallery: 'review', groups: 'review',
-    'drafts-section': 'drafts', 'card-studio': 'cards', taste: 'style' };
+    'drafts-section': 'drafts', 'card-studio': 'cards', taste: 'style', 'birthday-workshop': 'birthdays' };
   function show(moveFocus = false) {
     const view = routes[location.hash.slice(1)] || 'home';
     for (const panel of panels) panel.hidden = true;
@@ -25,13 +26,14 @@
     if (view === 'review') { gallery.hidden = false; groups.hidden = false; }
     if (view === 'drafts') drafts.hidden = false;
     if (view === 'cards') cards.hidden = false;
+    if (view === 'birthdays') birthdays.hidden = false;
     for (const link of nav.querySelectorAll('a')) {
       if (routes[link.hash.slice(1)] === view) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
     document.documentElement.classList.add('workspace-ready');
-    if (moveFocus && view === 'drafts') {
-      const heading = document.getElementById('drafts-heading');
+    if (moveFocus && (view === 'drafts' || view === 'birthdays')) {
+      const heading = document.getElementById(view === 'drafts' ? 'drafts-heading' : 'birthday-heading');
       heading.focus({ preventScroll: true });
       heading.scrollIntoView({ behavior: 'instant' });
     }

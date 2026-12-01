@@ -263,11 +263,17 @@
 
     <!-- LIVING PRD -->
     <section id="prd">
-      <h2>Living PRD v4 · Updated November 30, 2026</h2>
+      <h2>Living PRD v5 · Updated December 1, 2026</h2>
 
       <p class="meta">
         Current implementation, early user feedback, and the risk-test plan.
       </p>
+
+      <h3>Build 5 · Birthday Workshop</h3>
+      <p>Save a friend or family member’s name, month, and day. See whose birthday is next and download yearly calendar events for posting a Story and sending a card. The card reminder starts a week early by default. Import the events into your calendar and check its notifications. February 29 birthdays use the last day of February.</p>
+      <p>Add photos from the past year and choose them yourself or opt into face matching with a reference photo you have permission to use. TripBox checks capture dates when available, offers a choice to include undated photos, and shows possible matches for review. It checks the photos you select from your camera roll.</p>
+      <p>Write a greeting, arrange the 9:16 Story slides, and choose a photo for a 5 × 7 card front. Download PNGs for Instagram or a print service. Birthdays are saved in this browser for the current sign-in. Photo previews and draft selections stay in the tab. Face matching runs on the device, with face measurements held only during the search. <a href="prototype/#birthday-workshop">Open Birthday Workshop</a>.</p>
+      <p>Review picks calls the photo-book group <strong>Photobook pages</strong> and its draft previews name each photobook page.</p>
 
       <h3>Build 4 · From photo import to sharing</h3>
       <p>After import, the photo picker should show thumbnails and the total number of photos added. The review gallery should show how many photos are displayed when more are available. Suggestions should prompt users to check for repeated scenes during review.</p>
@@ -280,7 +286,7 @@
       <h3>Build 3: hosting and security choices</h3>
       <p>Build 3 used GitHub Pages for the Product Page and prototype, with model calls limited to the laptop. GitHub Pages still serves the app. The new AI draft panel connects to a separate free Render service. Local AI runs should use a TripBox OpenRouter workspace key so the provider can enforce the <a href="https://github.com/building-with-ai-f26/ast10049-tripbox/blob/main/SECURITY.md#november-30-openrouter-spending-cap">workspace budget</a>.</p>
       <p>A Supabase project and Google OAuth configuration support live Google sign-in. Google sign-in and account-backed style-library previews are live. The style-library table has RLS and owner-only policies; an anonymous public-key request was denied, a two-identity SQL test blocked cross-account access, and a synthetic reference saved in one live test account did not appear in the other.</p>
-      <p>Trip photos remain in the browser tab; signed-in users save small style-reference previews and selected style choices to their account. Existing browser references can be imported explicitly. Amanda reports that she signed in on her phone, her saved style carried over to her computer, and she added and reviewed a photo on her phone. An editable 5 × 7 birthday card draft is available in Card Studio; saved birthdays, birthday Story drafts, Instagram integration and face recognition remain future work. See <a href="https://github.com/building-with-ai-f26/ast10049-tripbox/blob/main/SECURITY.md">the Build 3 security review</a>.</p>
+      <p>Trip photos remain in the browser tab. Signed-in users save small style-reference previews and selected style choices to their account. Existing browser references can be imported explicitly. Amanda reports that she signed in on her phone, her saved style carried over to her computer, and she added and reviewed a photo on her phone. Build 3 also added the editable 5 × 7 birthday card in Card Studio. See <a href="https://github.com/building-with-ai-f26/ast10049-tripbox/blob/main/SECURITY.md">the Build 3 security review</a>.</p>
       <p class="meta">This page and the prototype use PostHog for pageviews, clicks, and masked session replay.
         In a November 21 desktop replay, PostHog hid the synthetic trip name and imported photo. A <a href="#build-3-posthog">masked replay from November 28</a> shows a visitor opening the live prototype. Masking on a physical phone still needs verification. Analytics may be blocked by browser settings.</p>
       <h3>1. Target User &amp; The Job to Be Done</h3>
@@ -573,7 +579,7 @@
         </ul>
       </div>
 
-      <div class="log-entry">
+      <div class="log-entry" id="build-5">
         <h3>
           Build 5 · Ship.installer: Launch Ops, Rollback Check &amp;
           2-Min Video (Due Dec 7)
@@ -581,16 +587,27 @@
 
         <ul>
           <li>
-            <strong>Planned work:</strong>
-            Deploy the app, check secrets and spending limits, verify
-            a two-minute rollback, and record the final video.
+            <strong>December 1 · Birthday Workshop and review.</strong>
+            Amanda asked to see “Photobook pages” in review and to make birthday Stories and cards for friends and family. Birthday Workshop saves birthdays locally, exports annual calendar reminders, and creates ordered Story slides and a printable card front. Face search compares a permitted reference with recent imported photos on the device. See <a href="#prd">PRD v5</a>.
+          </li>
+          <li>
+            <strong>What we checked.</strong>
+            Desktop and phone-sized Chrome passed birthday save, reload, edit and removal, both calendar events, Story reorder and PNG download, the 5 × 7 card PNG, and the Photobook pages label. With public NASA test photos and controlled capture dates, the browser found a solo portrait and a group photo, excluded an old matching photo, and left an unrelated person out. It missed one harder portrait. Seven JavaScript suites and twelve Python tests passed. Calendar delivery and a physical-phone check remain open.
+          </li>
+          <li>
+            <strong>Practical limits.</strong>
+            Calendar notifications depend on import and settings. Photos with missing dates can be included by choice. Matches are suggestions, and users can select photos by hand. The workshop uses the same site for its browser model files and adds no hosted AI calls.
+          </li>
+          <li>
+            <strong>Remaining course work.</strong>
+            Verify the rollback and record the final video. Pod feedback remains unconfirmed.
           </li>
           <li>
             <strong>Live AI and print workflow.</strong> On November 28, the public app completed real OpenRouter drafts with six and 40 synthetic photos. The larger run included four preview sheets and a style reference. The model grouped three reframed lake shots from different sheets, chose one representative, and returned ordered picks for posts, Stories, a photo book, and frames. Earlier desktop and phone-sized browser tests also verified the combined PDF, numbered book ZIP, and frame JPEG downloads.
           </li>
           <li>
-            <strong>Cost &amp; time:</strong>
-            Not yet recorded.
+            <strong>Cost and time.</strong>
+            This change uses the existing GitHub Pages deployment. Actual Build 5 spend and builder hours will be logged when confirmed.
           </li>
         </ul>
       </div>
