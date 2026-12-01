@@ -320,7 +320,7 @@
       clearMatches();
       el('filter').value = 'all';
       const count = photos.length === 1 ? '1 photo added.' : photos.length + ' photos added.';
-      status('import-status', count + (rejected ? ' ' + rejected + ' could not be opened. Try JPEG copies of those photos.' : ''));
+      status('import-status', count + (rejected ? ' ' + rejected + ' could not be opened. Try a fresh copy or export that photo as JPEG.' : ''));
     } finally {
       job = null;
       renderPhotos(true);

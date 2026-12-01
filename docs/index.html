@@ -274,6 +274,7 @@
       <p>Add photos from the past year and choose them yourself or opt into face matching with a reference photo you have permission to use. TripBox checks capture dates when available, offers a choice to include undated photos, and shows possible matches for review. It checks the photos you select from your camera roll.</p>
       <p>Write a greeting, arrange the 9:16 Story slides, and choose a photo for a 5 × 7 card front. Download PNGs for Instagram or a print service. Birthdays are saved in this browser for the current sign-in. Photo previews and draft selections stay in the tab. Face matching runs on the device, with face measurements held only during the search. <a href="prototype/#birthday-workshop">Open Birthday Workshop</a>.</p>
       <p>Review picks calls the photo-book group <strong>Photobook pages</strong> and its draft previews name each photobook page.</p>
+      <p>Accept JPEG, HEIC, and HEIF photos in trip import, My Style, and Birthday Workshop. Read the format from the file so a HEIC photo still opens if someone renamed it to <code>.JPG</code>. Prepare compatible JPEG copies on the device for review and sharing, and keep the original bytes available to download.</p>
 
       <h3>Build 4 · From photo import to sharing</h3>
       <p>After import, the photo picker should show thumbnails and the total number of photos added. The review gallery should show how many photos are displayed when more are available. Suggestions should prompt users to check for repeated scenes during review.</p>
@@ -396,8 +397,7 @@
       </p>
 
       <p class="meta">
-        Built with HTML, CSS, and JavaScript. Small previews support browsing;
-        original viewing and downloads use unchanged source files.
+        Built with HTML, CSS, and JavaScript. Small previews support browsing. TripBox keeps the original file available to download and generates JPEG copies of HEIC photos for sharing and print drafts.
         The Python service reads its OpenRouter key from Render’s environment. A local development server can
         load the key from an ignored <code>.env</code> file and listens on <code>127.0.0.1</code>.
         Previously saved browser-only style references use IndexedDB and can be explicitly imported. Signed-in style-reference previews use Supabase.
@@ -597,6 +597,11 @@
           <li>
             <strong>Practical limits.</strong>
             Calendar notifications depend on import and settings. Photos with missing dates can be included by choice. Matches are suggestions, and users can select photos by hand. The workshop uses the same site for its browser model files and adds no hosted AI calls.
+          </li>
+          <li>
+            <strong>December 1 · HEIC photo import.</strong>
+            A tester reported that phone photos transferred to their computer arrived as HEIC and were rejected, even after changing the extension to <code>.JPG</code>. The live Chrome check reproduced both failures. TripBox now reads the file contents and loads a local decoder when needed. It keeps the original available to download and uses a JPEG copy for sharing and print drafts. The import error now suggests exporting a fresh JPEG when a file cannot be opened.
+            Desktop and phone-sized Chrome opened a real HEIC file, the same file named <code>.JPG</code> and <code>.heif</code>, and a genuine JPEG in a mixed batch. The original download matched the HEIC input byte for byte. Both checks passed for My Style, Birthday Workshop face search and PNGs, Post and Story JPEGs, the booklet PDF, and Shutterfly print downloads. Eight JavaScript suites and twelve Python tests passed.
           </li>
           <li>
             <strong>Remaining course work.</strong>

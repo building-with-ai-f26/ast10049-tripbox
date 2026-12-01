@@ -1,3 +1,4 @@
 # Keep the verified upstream bundles byte-for-byte, including their formatting.
 /face-api-1.7.15/face-api.esm.js -diff -whitespace
 /exifr-7.1.3/lite.esm.js -diff -whitespace
+/heic-to-1.6.7/heic-to.min.js -diff -whitespace
