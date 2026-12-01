@@ -113,7 +113,7 @@ const CardStudio = (() => {
     canvas.hidden = !photo;
     if (!photo) { el('card-status').textContent = 'Keep a photo in Review picks, then return here to make a card.'; return; }
     try {
-      const image = new Image(); image.src = photo.originalUrl;
+      const image = new Image(); image.src = photo.jpeg?.url || photo.originalUrl;
       await image.decode();
       if (current !== revision) return;
       const ppi = CardStudio.paint(canvas, image, format, el('card-heading').value, el('card-message').value);

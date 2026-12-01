@@ -95,9 +95,11 @@ function render() {
     subject.value = photo.subject || 'unknown';
     subject.addEventListener('change', () => { photo.subject = subject.value; invalidateDrafts(); say('Subject saved for this project. Regenerate picks to use it.'); });
     subjectLabel.append(subject); card.append(subjectLabel);
-    const original = document.createElement('a'); original.textContent = 'View original ↗';
-    original.href = photo.originalUrl; original.target = '_blank'; original.rel = 'noopener'; original.className = 'original-link';
-    card.append(original, originalDownload(photo, 'Download original'));
+    const fullSize = document.createElement('a');
+    fullSize.textContent = photo.jpeg ? 'View full-size JPEG ↗' : 'View original ↗';
+    fullSize.href = photo.jpeg?.url || photo.originalUrl;
+    fullSize.target = '_blank'; fullSize.rel = 'noopener'; fullSize.className = 'original-link';
+    card.append(fullSize, photoDownload(photo, 'Download original'));
     if (photo.reason) { const reason = document.createElement('p'); reason.className = 'reason'; reason.textContent = photo.reason; card.append(reason); }
     if (view === 'duplicates') {
       const group = duplicateGroups.find(g => g.includes(photo));
@@ -167,8 +169,8 @@ function renderAlbums() {
   }
 }
 // Decode one image at a time and retain only a small preview, not 200 full-size decodes.
-async function makePreview(file) {
-  const source = URL.createObjectURL(file);
+async function makePreview(file, displayFile) {
+  const source = URL.createObjectURL(displayFile);
   try {
     const image = await new Promise((resolve, reject) => {
       const img = new Image();
@@ -219,7 +221,7 @@ function updatePhotoPicker(firstNewPhoto, rejected = 0) {
   choosePhotos.textContent = total === 0 ? 'Choose photos' : 'Add more photos';
   const count = total === 0 ? 'No photos added yet.' : `${total} ${total === 1 ? 'photo' : 'photos'} added.`;
   const error = rejected
-    ? ` Couldn’t open ${rejected} ${rejected === 1 ? 'file' : 'files'}. Try JPG for HEIC or unsupported images.`
+    ? ` Couldn’t open ${rejected} ${rejected === 1 ? 'file' : 'files'}. Try a fresh copy or export from your photo app as JPEG.`
     : '';
   importStatus.textContent = count + error;
 }
@@ -248,8 +250,10 @@ photoInput.addEventListener('change', async () => {
       if (!file.type.startsWith('image/') && !/\.(jpe?g|png|webp|heic|heif|gif|avif)$/i.test(file.name)) { rejected++; }
       else {
         try {
-          const preview = await makePreview(file);
-          photos.push({ id: nextId++, name: file.name, ...preview, file, originalUrl: URL.createObjectURL(file), selected: false, labels: new Set() });
+          const displayFile = await PhotoFiles.forBrowser(file);
+          const preview = await makePreview(file, displayFile);
+          const jpeg = displayFile === file ? null : { blob: displayFile, url: URL.createObjectURL(displayFile) };
+          photos.push({ id: nextId++, name: file.name, ...preview, file, jpeg, originalUrl: URL.createObjectURL(file), selected: false, labels: new Set() });
         } catch { rejected++; }
       }
       progress.value = index + 1;
@@ -368,7 +372,7 @@ async function importExamples(event, fromFolder = false) {
     if (badJson) notes.push(`${badJson} JSON files could not be read. Use valid Instagram JSON files no larger than 100 MB each.`);
     if (unrecognized && !fromFolder) notes.push(`${unrecognized} JSON files contained no supported media references. Look for the media JSON files, not account settings or a Tripbox draft plan.`);
     if (videos) notes.push(`${videos} video references skipped: still photos only; reel video content is not analyzed.`);
-    if (rejected) notes.push(`${rejected} files could not be opened; try JPG or PNG.`);
+    if (rejected) notes.push(`${rejected} could not be opened. Try a fresh copy or export from your photo app as JPEG.`);
     renderReferences();
     await persistIfEnabled();
     notes.push(librarySession ? 'No Instagram account was accessed. Style previews are saved to your account when syncing succeeds.' : 'No Instagram account was accessed. References stay in this tab.');
@@ -414,10 +418,12 @@ $('analyze').addEventListener('click', () => {
   view = 'shortlist'; visibleLimit = 40; render(); say(summary); location.hash = '#gallery';
 });
 function textElement(tag, text) { const el = document.createElement(tag); el.textContent = text; return el; }
-function originalDownload(photo, label) {
+function photoDownload(photo, label, jpeg = null) {
   const link = textElement('a', label);
-  link.href = photo.originalUrl;
+  link.href = jpeg?.url || photo.originalUrl;
   link.download = photo.name;
+  if (jpeg) link.download = photo.name.replace(/\.[^.]+$/, '') + '.jpg';
+  else if (photo.jpeg && !/\.(heic|heif)$/i.test(photo.name)) link.download = photo.name.replace(/\.[^.]+$/, '') + '.heic';
   link.className = 'original-link';
   link.setAttribute('aria-label', `${label}: ${photo.name}`);
   return link;
@@ -486,7 +492,7 @@ function renderDrafts() {
       }
       card.append(img, textElement('figcaption', `${index + 1}. ${photo.name}`));
       if (section.type === 'Post' || section.type === 'Story') {
-        card.append(originalDownload(photo, 'Download photo'));
+        card.append(photoDownload(photo, 'Download photo', photo.jpeg));
       }
       if (section.type === 'Frame') {
         const ppi = Math.min(photo.width / draftPlan.settings.frameWidth, photo.height / draftPlan.settings.frameHeight);
@@ -666,7 +672,11 @@ $('subject-filter').addEventListener('change', () => { visibleLimit = 40; render
 $('new-project').addEventListener('click', () => $('new-project-dialog').showModal());
 $('confirm-new-project').addEventListener('click', () => {
   if (importing || examplesBusy) return;
-  photos.forEach(p => { URL.revokeObjectURL(p.url); URL.revokeObjectURL(p.originalUrl); });
+  for (const photo of photos) {
+    URL.revokeObjectURL(photo.url);
+    URL.revokeObjectURL(photo.originalUrl);
+    if (photo.jpeg) URL.revokeObjectURL(photo.jpeg.url);
+  }
   photos.length = 0; choiceHistory.length = 0; reviewIds = []; draftPlan = null;
   draftInputsVersion++;
   $('name').value = ''; $('collection-name').textContent = 'My memory pile';
@@ -706,7 +716,7 @@ function renderReferences() {
   $('import-browser-library').disabled = !libraryReady || examplesBusy || librarySyncFailed;
 }
 async function addReference(file, sourcePath, stableId) {
-  const preview = await makePreview(file);
+  const preview = await makePreview(file, await PhotoFiles.forBrowser(file));
   const id = typeof stableId === 'string' && /^[a-f0-9]{64}$/.test(stableId) ? stableId : preview.digest || `${file.name}:${file.size}:${file.lastModified}`;
   if (referenceLibrary.some(p => p.id === id)) { URL.revokeObjectURL(preview.url); return; }
   referenceLibrary.push({ id, name: file.name, ...preview, sourcePath });

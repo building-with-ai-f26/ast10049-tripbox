@@ -13,13 +13,14 @@
 <script src="curation.js" defer></script>
 <script src="reference-store.js" defer></script>
 <script src="account-library.js?v=20261118-1" defer></script>
-<script src="draft-exports.js?v=20261128-1" defer></script>
-<script src="app.js?v=20261201-1" defer></script>
+<script src="photo-files.js" defer></script>
+<script src="draft-exports.js?v=20261201-2" defer></script>
+<script src="app.js?v=20261201-2" defer></script>
 <script src="ai.js?v=20261128-2" defer></script>
-<script src="cards.js?v=20261201-1" defer></script>
+<script src="cards.js?v=20261201-2" defer></script>
 <script src="birthday-data.js" defer></script>
-<script src="birthday-photos.js" defer></script>
-<script src="birthday-workshop.js" defer></script>
+<script src="birthday-photos.js?v=20261201-2" defer></script>
+<script src="birthday-workshop.js?v=20261201-2" defer></script>
 <script src="workspace.js?v=20261201-1" defer></script>
 <style>
 /* Keepsake styling lives with this prototype; workflow and photo handling are unchanged. */
@@ -159,7 +160,7 @@ input,textarea{caret-color:var(--accent)}*{scrollbar-color:#bba9cb #f8f6f2}
 <div class="photo-import" role="group" aria-labelledby="photo-import-label">
   <div class="photo-import-controls">
     <button id="choose-photos" type="button">Choose photos</button>
-    <input id="files" type="file" accept="image/*" multiple hidden>
+    <input id="files" type="file" accept="image/*,.heic,.heif" multiple hidden>
     <p id="import-status" role="status">No photos added yet.</p>
   </div>
   <progress id="progress" value="0" max="1" hidden aria-label="Photo import progress"></progress>
@@ -176,7 +177,7 @@ input,textarea{caret-color:var(--accent)}*{scrollbar-color:#bba9cb #f8f6f2}
   <p id="ai-status" role="status">Checking AI availability…</p>
 </div>
 <details class="import-help"><summary>Bringing photos from your phone?</summary><p class="phone-tip">On your phone, tap the picker and choose multiple photos from your library. On a Mac? AirDrop photos from your phone first, then choose them here. The app must be opened on your phone to use its photo library.</p></details>
-<p>JPG, PNG, and other images your browser can read are welcome. Some HEIC phone photos need conversion to JPG first. Import uses small previews; your originals stay untouched.</p>
+<p>Add JPEG, HEIC, HEIF, PNG, and other images your browser can read. TripBox prepares a JPEG copy of HEIC photos on your device for drafts and sharing. Your originals stay untouched.</p>
 </section>
 <section class="taste" id="taste"><h2>A little more you</h2>
 <p>Use past favorites to guide future picks. Sign in to save small previews to your TripBox account.</p>
@@ -193,7 +194,7 @@ input,textarea{caret-color:var(--accent)}*{scrollbar-color:#bba9cb #f8f6f2}
 </select>
 <div id="photo-examples">
   <label for="examples">Choose photos or screenshots</label>
-  <input id="examples" type="file" accept="image/*,.json,application/json" multiple aria-describedby="example-files-help">
+  <input id="examples" type="file" accept="image/*,.heic,.heif,.json,application/json" multiple aria-describedby="example-files-help">
   <p id="example-files-help" class="helper">Pick a few favorites from your device. You can also restore a TripBox style-library backup here.</p>
 </div>
 <div id="instagram-export" hidden>

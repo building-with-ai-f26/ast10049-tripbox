@@ -159,6 +159,7 @@ const DraftExports = (() => {
   }
 
   async function shutterflyPhoto(photo) {
+    if (photo.jpeg) return photo.jpeg.blob;
     const header = new Uint8Array(await photo.file.slice(0, 3).arrayBuffer());
     if (header[0] === 255 && header[1] === 216 && header[2] === 255) return photo.file;
     const bitmap = await createImageBitmap(photo.file);

@@ -42,7 +42,7 @@ const BirthdayPhotos = (() => {
   }
 
   async function prepare(file) {
-    const url = URL.createObjectURL(file);
+    const url = URL.createObjectURL(await PhotoFiles.forBrowser(file));
     const canvas = document.createElement('canvas');
     try {
       shrink(await decode(url), canvas, 240);
@@ -83,14 +83,14 @@ const BirthdayPhotos = (() => {
       signal.throwIfAborted();
       return api.detectAllFaces(canvas, options).withFaceLandmarks(true).withFaceDescriptors();
     };
-    const referenceUrl = URL.createObjectURL(reference);
+    const referenceUrl = URL.createObjectURL(await PhotoFiles.forBrowser(reference));
     try {
       let referenceFaces;
       try {
         referenceFaces = await detect(referenceUrl);
       } catch {
         signal.throwIfAborted();
-        throw new Error('Could not use that reference photo. Try a clear JPEG of the person.');
+        throw new Error('Could not open that reference photo. Try another clear photo of the person.');
       }
       if (referenceFaces.length !== 1) throw new Error('Choose a clear reference photo with exactly one visible face.');
       const referenceFace = referenceFaces[0].descriptor;
