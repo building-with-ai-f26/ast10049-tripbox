@@ -263,7 +263,7 @@
 
     <!-- LIVING PRD -->
     <section id="prd">
-      <h2>Living PRD v5 · Updated December 4, 2026</h2>
+      <h2>Living PRD v5 · Updated December 1, 2026</h2>
 
       <p class="meta">
         Current implementation, early user feedback, and the risk-test plan.
@@ -408,10 +408,11 @@
       <div class="grid-2">
         <div class="stat-box">
           <div class="stat-label">Cumulative Build Spend</div>
-          <div class="stat-value">~$25.60 allocated through Build 5</div>
+          <div class="stat-value">~$15.60 allocated through Build 3</div>
           <p>
-            My coding subscription is $20 a month. Estimated allocation through Build 5 is $5.60 for Build 1 and about $5 each for Builds 2 through 5.
-            I spent five hours on Build 5 and reported no additional charges for this build. Verified free-model requests reported $0 in API charges.
+            I pay $20/month for my coding subscription. Build 1 allocation: ~$5.60.
+            Build 2 allocation: ~$5 and Build 3 allocation: ~$5 using a four-week month. With 5 hours/week, that is an estimated $1/hour allocation,
+            not a usage-based bill. Verified free-model requests reported $0 API cost. Subscription allocation is not additional spend.
           </p>
         </div>
 
@@ -598,10 +599,6 @@
             Desktop and phone-sized Chrome opened a real HEIC file, the same file named <code>.JPG</code> and <code>.heif</code>, and a genuine JPEG in a mixed batch. The original download matched the HEIC input byte for byte. Both checks passed for My Style, Birthday Workshop face search and PNGs, Post and Story JPEGs, the booklet PDF, and Shutterfly print downloads. Eight JavaScript suites and twelve Python tests passed.
           </li>
           <li>
-            <strong>December 4 · Deployment and credential checks.</strong>
-            The live Product Page and all 25 deployed browser files matched the reviewed GitHub source. Render’s health endpoint responded and its status endpoint reported a configured free model. I checked 171 reachable commits and their files for private credential patterns and literal credential assignments. The flagged values were test fixtures and a setup placeholder. The private AI key is loaded through the server environment, and the OpenRouter workspace has a <a href="https://github.com/building-with-ai-f26/ast10049-tripbox/blob/main/SECURITY.md#november-30-openrouter-spending-cap">$5 monthly cap</a>. The <a href="https://github.com/building-with-ai-f26/ast10049-tripbox/actions/runs/47372790923">GitHub Pages workflow</a> shows build and deploy jobs. The Render service keeps deploy output and runtime logs in its dashboard. Eight JavaScript suites and twelve Python tests passed.
-          </li>
-          <li>
             <strong>Remaining course work.</strong>
             Verify the rollback and record the final video. Pod feedback remains unconfirmed.
           </li>
@@ -610,7 +607,7 @@
           </li>
           <li>
             <strong>Cost and time.</strong>
-            Five builder hours and the same $20 monthly coding subscription, with about $5 allocated to Build 5 using a four-week month. Amanda reported no additional Build 5 charges. The checked free-model drafts reported $0 in model charges.
+            This change uses the existing GitHub Pages deployment. Actual Build 5 spend and builder hours will be logged when confirmed.
           </li>
         </ul>
       </div>
