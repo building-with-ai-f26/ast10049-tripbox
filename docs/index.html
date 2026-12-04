@@ -429,14 +429,11 @@
 
         <div class="stat-box">
           <div class="stat-label">
-            User Evidence (Analytics from Build 2)
+            User Evidence (Build 5)
           </div>
-          <div class="stat-value">Technical events verified</div>
+          <div class="stat-value">Completed live test</div>
           <p>
-            PostHog instrumentation is installed on this page and the app: pageviews, masked autocapture,
-            clicked_try_product, and AI start/complete/failure events. Public/local pageviews, clicks, clicked_try_product, and AI start/completion events were received.
-            A real masked replay was played November 12; a dashboard screenshot was saved for submission.
-            No external user results are claimed.
+            A December 4 tester launched TripBox from the Product Page, imported photos, reviewed local suggestions, and completed a Card Studio export. PostHog captured the path from launch to export. See the <a href="#build-5-peer-test">Build 5 test notes</a>.
           </p>
         </div>
       </div>
@@ -607,9 +604,13 @@
             <strong>December 4 · Timed GitHub Pages rollback.</strong>
             Restored the prior page in a documentation-only rehearsal. From starting the revert merge to verifying that the public Product Page and prototype entry matched the known-good release took 48 seconds. All 25 browser files matched the restored GitHub source, and the Render health and free-model configuration checks passed. After restoration, the live app used its hosted AI to draft from six fictional concert photos and downloaded a valid booklet PDF. See the <a href="https://github.com/building-with-ai-f26/ast10049-tripbox/pull/41">rollback change</a> and the <a href="https://github.com/building-with-ai-f26/ast10049-tripbox/actions/runs/47388284031">deploy run</a>.
           </li>
+          <li id="build-5-peer-test">
+            <strong>December 4 · Independent live test.</strong>
+            Amanda reported that another person completed the test. The matching PostHog replay shows the tester launching TripBox from the Product Page, choosing photos, running local suggestions, reviewing picks, and creating drafts. They then opened Card Studio and reached the PNG export. PostHog recorded the card export at 3:54 in the replay.
+          </li>
           <li>
             <strong>Remaining hand-in evidence.</strong>
-            Capture a complete unaided workflow from a second person and match it to PostHog. Record and embed the two-minute video.
+            Record and embed the two-minute video.
           </li>
           <li>
             <strong>Live AI and print workflow.</strong> On November 28, the public app completed real OpenRouter drafts with six and 40 synthetic photos. The larger run included four preview sheets and a style reference. The model grouped three reframed lake shots from different sheets, chose one representative, and returned ordered picks for posts, Stories, a photo book, and frames. Earlier desktop and phone-sized browser tests also verified the combined PDF, numbered book ZIP, and frame JPEG downloads.
