@@ -263,7 +263,7 @@
 
     <!-- LIVING PRD -->
     <section id="prd">
-      <h2>Living PRD v5 · Updated December 4, 2026</h2>
+      <h2>Living PRD v5 · Updated December 5, 2026</h2>
 
       <p class="meta">
         Current implementation, early user feedback, and the risk-test plan.
@@ -389,7 +389,7 @@
         Start with a 12-photo batch from one real trip. Mark my favorites before asking AI,
         then compare the returned suggestions with my prior keeps, record rejections/replacements,
         and time review versus manual selection. Repeat with a friend or classmate.
-        Technical tests with synthetic images check the request path only; they do not validate taste or time savings.
+        The <a href="#build-5-photo-pick-check">December 5 fictional concert check</a> tested grouping similar takes and choosing a clearly stronger photo. Use the real-trip comparison to measure personal taste and time savings.
       </p>
 
       <p>
@@ -607,6 +607,10 @@
           <li id="build-5-peer-test">
             <strong>December 4 · Independent live test.</strong>
             Amanda reported that another person completed the test. The matching PostHog replay shows the tester launching TripBox from the Product Page, choosing photos, running local suggestions, reviewing picks, and creating drafts. They then opened Card Studio and reached the PNG export. PostHog recorded the card export at 3:54 in the replay.
+          </li>
+          <li id="build-5-photo-pick-check">
+            <strong>December 5 · Photo selection check.</strong>
+            In one live AI draft from eight fictional concert photos, the model grouped three takes of the same selfie and picked the sharp, unobstructed one over a blurred take and one blocked by a thumb. It put the clear selfie first in the Instagram post and selected it for the frame. It also grouped three purple-lit stage takes, picked one lead, and kept the gold-lit stage and drummer as separate picks. The run used the default balanced settings. A real-trip comparison will measure how often the suggestions match the user's own favorites.
           </li>
           <li>
             <strong>Remaining hand-in evidence.</strong>
