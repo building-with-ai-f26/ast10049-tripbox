@@ -482,6 +482,12 @@ function renderDrafts() {
       block.append(textElement('p', message));
     }
     const row = document.createElement('div'); row.className = 'draft-row';
+    const cards = [];
+    function updatePosition(item, index) {
+      item.caption.textContent = `${index + 1}. ${item.photo.name}`;
+      item.earlier.disabled = index === 0;
+      item.later.disabled = index === section.ids.length - 1;
+    }
     section.ids.forEach((id, index) => {
       const photo = photos.find(p => p.id === id); const card = document.createElement('figure');
       const img = document.createElement('img'); img.src = photo.url; img.alt = photo.name; img.loading = 'lazy';
@@ -490,7 +496,8 @@ function renderDrafts() {
         img.style.background = { white: '#fff', cream: '#fff3da', black: '#222' }[draftPlan.settings.mat];
         img.className = 'frame-preview';
       }
-      card.append(img, textElement('figcaption', `${index + 1}. ${photo.name}`));
+      const caption = document.createElement('figcaption');
+      card.append(img, caption);
       if (section.type === 'Post' || section.type === 'Story') {
         card.append(photoDownload(photo, 'Download photo', photo.jpeg));
       }
@@ -507,18 +514,30 @@ function renderDrafts() {
         shutterfly.className = 'original-link';
         card.append(frameFile, shutterfly);
       }
-      for (const delta of [-1, 1]) {
-        const button = textElement('button', delta < 0 ? '← Earlier' : 'Later →');
-        button.disabled = index + delta < 0 || index + delta >= section.ids.length;
-        button.dataset.move = `${section.type}-${section.title}-${id}-${delta}`;
+      const earlier = textElement('button', '← Earlier');
+      const later = textElement('button', 'Later →');
+      const item = { card, caption, photo, earlier, later };
+      for (const [delta, button, otherButton] of [[-1, earlier, later], [1, later, earlier]]) {
+        button.type = 'button';
         button.addEventListener('click', () => {
-          [section.ids[index], section.ids[index + delta]] = [section.ids[index + delta], section.ids[index]]; renderDrafts();
-          const buttons = $('drafts').querySelectorAll('button');
-          const replacement = [...buttons].find(item => item.dataset.move === button.dataset.move);
-          (replacement && !replacement.disabled ? replacement : [...buttons].find(item => item.dataset.move?.startsWith(`${section.type}-${section.title}-${id}-`) && !item.disabled))?.focus();
+          const from = cards.indexOf(item);
+          const to = from + delta;
+          const neighbor = cards[to];
+          if (!neighbor) return;
+
+          [section.ids[from], section.ids[to]] = [section.ids[to], section.ids[from]];
+          [cards[from], cards[to]] = [neighbor, item];
+          // Move the neighboring card so the focused photo stays connected.
+          row.insertBefore(neighbor.card, delta < 0 ? card.nextSibling : card);
+          updatePosition(item, to);
+          updatePosition(neighbor, from);
+          (button.disabled ? otherButton : button).focus({ preventScroll: true });
+          card.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         });
         card.append(button);
       }
+      updatePosition(item, index);
+      cards.push(item);
       row.append(card);
     });
     block.append(row); $('drafts').append(block);
